@@ -133,6 +133,8 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
             assert "renderLeafletMap" in html
             assert "detectWebGL" in html
             assert "/api/elrp" in html
+            assert "basemapSelect" in html
+            assert "World_Topo_Map" in html
 
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/meta") as r:
             assert r.status == 200

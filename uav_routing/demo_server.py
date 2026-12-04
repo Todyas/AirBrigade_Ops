@@ -415,8 +415,8 @@ def _render_demo_html() -> str:
     .content { flex: 1; position: relative; min-height: 0; overflow: hidden; }
     .pane { position: absolute; inset: 0; display: none; overflow: auto; }
     .pane.active { display: block; }
-    .map-surface { position: absolute; inset: 0; width: 100%; height: 100%; background: #0b1120; }
-    .leaflet-container { background: #0b1120; font-family: Inter, sans-serif; }
+    .map-surface { position: absolute; inset: 0; width: 100%; height: 100%; background: #0f172a; }
+    .leaflet-container { background: #0f172a; font-family: Inter, sans-serif; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
       background: #0f172a; color: #e2e8f0; border: 1px solid #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
@@ -564,6 +564,13 @@ def _render_demo_html() -> str:
         <div class="map-mode-bar" id="mapModeBar">
           <button class="btn-sec active" id="btnMode2d" style="padding:3px 9px;">2D Карта</button>
           <button class="btn-sec" id="btnMode3d" style="padding:3px 9px;">3D WebGL</button>
+          <select id="basemapSelect" autocomplete="off" style="width:auto; padding:3px 7px; font-size:11.5px; border-color:#475569;">
+            <option value="topo" selected>Рельеф (Topo)</option>
+            <option value="satellite">Спутник</option>
+            <option value="osm">OSM (Рус)</option>
+            <option value="voyager">Светлая (Voyager)</option>
+            <option value="dark">Тёмная</option>
+          </select>
           <span class="pill" id="mapModePill">Leaflet 2D</span>
         </div>
 
@@ -613,7 +620,67 @@ let CUSTOM_ELRP_STATIONS = null;
 let deckgl = null;
 let leafletMap = null;
 let leafletLayers = null;
+let leafletTileLayer = null;
 let lastFitSignature = null;
+let CURRENT_BASEMAP = 'topo';
+
+const BASEMAPS = {
+  topo: {
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri &mdash; World Topo Map'
+  },
+  satellite: {
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri &mdash; World Imagery'
+  },
+  osm: {
+    tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+    attribution: '&copy; OpenStreetMap contributors'
+  },
+  voyager: {
+    tiles: ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'],
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  },
+  dark: {
+    tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  }
+};
+
+function makeRasterMapStyle(key) {
+  const cfg = BASEMAPS[key] || BASEMAPS.topo;
+  return {
+    version: 8,
+    sources: {
+      basemap: {
+        type: 'raster',
+        tiles: cfg.tiles,
+        tileSize: 256,
+        attribution: cfg.attribution
+      }
+    },
+    layers: [
+      { id: 'basemap', type: 'raster', source: 'basemap', minzoom: 0, maxzoom: 19 }
+    ]
+  };
+}
+
+function applyBasemap(key) {
+  CURRENT_BASEMAP = BASEMAPS[key] ? key : 'topo';
+  const cfg = BASEMAPS[CURRENT_BASEMAP];
+  if (leafletMap) {
+    if (leafletTileLayer) {
+      leafletMap.removeLayer(leafletTileLayer);
+    }
+    leafletTileLayer = L.tileLayer(cfg.tiles[0], {
+      attribution: cfg.attribution,
+      maxZoom: 18
+    }).addTo(leafletMap);
+  }
+  if (deckgl) {
+    deckgl.setProps({ mapStyle: makeRasterMapStyle(CURRENT_BASEMAP) });
+  }
+}
 
 function detectWebGL() {
   try {
@@ -733,9 +800,9 @@ function ensureLeaflet() {
   if (leafletMap) return leafletMap;
   if (typeof L === 'undefined') return null;
   leafletMap = L.map('map2d', { center: [61.82, 130.15], zoom: 8, zoomControl: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
+  const cfg = BASEMAPS[CURRENT_BASEMAP] || BASEMAPS.topo;
+  leafletTileLayer = L.tileLayer(cfg.tiles[0], {
+    attribution: cfg.attribution,
     maxZoom: 18
   }).addTo(leafletMap);
   leafletLayers = {
@@ -855,8 +922,8 @@ function ensureDeck() {
   try {
     deckgl = new deck.DeckGL({
       container: 'map3d',
-      mapStyle: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-      initialViewState: { longitude: 130.15, latitude: 61.82, zoom: 7.4, pitch: 45, bearing: 12 },
+      mapStyle: makeRasterMapStyle(CURRENT_BASEMAP),
+      initialViewState: { longitude: 130.05, latitude: 61.82, zoom: 7.6, pitch: 42, bearing: 10 },
       controller: true,
       getTooltip: ({object, layer}) => {
         if (!object) return null;
@@ -908,9 +975,10 @@ function renderDeck3dMap() {
       data: STATE.demand,
       pickable: true,
       extruded: true,
-      radius: 10000,
-      coverage: 0.85,
-      elevationScale: 80,
+      radius: 6500,
+      coverage: 0.82,
+      elevationScale: 38,
+      opacity: 0.72,
       getPosition: d => [d.lon, d.lat],
       getColorWeight: d => d.total_kg,
       getElevationWeight: d => d.total_kg,
@@ -924,11 +992,12 @@ function renderDeck3dMap() {
       id: 'arcs',
       data: arcs,
       pickable: true,
-      getWidth: d => SHOW_PILOT ? 5 : 3.2,
+      getHeight: 0.45,
+      getWidth: d => SHOW_PILOT ? 6 : 3.8,
       getSourcePosition: d => [d.start_lon, d.start_lat],
       getTargetPosition: d => [d.end_lon, d.end_lat],
-      getSourceColor: d => d.link_state === 'BLIND_OFFLINE' ? [245,158,11,235] : [16,185,129,235],
-      getTargetColor: d => d.uses_charger ? [56,189,248,235] : [16,185,129,235]
+      getSourceColor: d => d.link_state === 'BLIND_OFFLINE' ? [217,119,6,245] : [5,150,105,245],
+      getTargetColor: d => d.link_state === 'BLIND_OFFLINE' ? [245,158,11,245] : (d.uses_charger ? [2,132,199,245] : [16,185,129,245])
     }));
   }
   if (showNodes) {
@@ -936,11 +1005,14 @@ function renderDeck3dMap() {
       id: 'nodes',
       data: STATE.demand,
       pickable: true,
+      stroked: true,
+      lineWidthMinPixels: 1.5,
+      getLineColor: [15,23,42,220],
       radiusMinPixels: 5,
       radiusMaxPixels: 14,
       getPosition: d => [d.lon, d.lat],
       getRadius: d => Math.max(1500, Math.sqrt(Math.max(100, d.population || 100)) * 45),
-      getFillColor: d => d.service_status === 'SERVED' ? [16,185,129,220] : [100,116,139,190]
+      getFillColor: d => d.service_status === 'SERVED' ? [16,185,129,235] : [100,116,139,210]
     }));
   }
   if (showStations) {
@@ -1211,6 +1283,9 @@ document.getElementById('btnMode3d').addEventListener('click', () => {
   updateMapModeUi();
   renderMap();
 });
+document.getElementById('basemapSelect').addEventListener('change', e => {
+  applyBasemap(e.target.value);
+});
 document.getElementById('dlRoutes').addEventListener('click', () => STATE && downloadCsv('routes_executed.csv', STATE.csv_exports.routes_csv));
 document.getElementById('dlDecisions').addEventListener('click', () => STATE && downloadCsv('order_decisions.csv', STATE.csv_exports.decisions_csv));
 
@@ -1236,6 +1311,10 @@ document.getElementById('chartSelect').addEventListener('change', e => {
   }
   if (srcSel.value === 'uploaded_csv' && !UPLOADED_CSV_TEXT) {
     srcSel.value = 'builtin_pilot';
+  }
+  const bmSel = document.getElementById('basemapSelect');
+  if (bmSel && BASEMAPS[bmSel.value]) {
+    CURRENT_BASEMAP = bmSel.value;
   }
   updateMapModeUi();
   const meta = await (await fetch('/api/meta')).json();
