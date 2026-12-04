@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from .charger_placement import _make_swap_charger
+from .charger_placement import _make_swap_charger, optimize_charger_placement
 from .data_loader import (
     build_service_dataframes,
     load_weekly_csv,
@@ -24,7 +24,7 @@ from .kepler_export import (
     _routes_to_arcs_df,
     _select_pilot_3routes,
 )
-from .models import ProblemInstance, RoutePlan, UAVClass
+from .models import Charger, ProblemInstance, RoutePlan, UAVClass
 from .physics import GeoCache
 from .solver_alns import ALNSSolver
 from .synthetic_data import generate_yakutia_instance
@@ -71,6 +71,44 @@ def _apply_elrp_chargers_if_requested(inst: ProblemInstance, num_chargers: int) 
             cid = f"CH_{nid}"
             new_chargers[cid] = _make_swap_charger(inst, nid)
             applied[cid] = int(s["rank"])
+    if new_chargers:
+        inst.chargers = new_chargers
+    return applied
+
+
+def _apply_custom_stations(
+    inst: ProblemInstance, custom_stations: list[dict[str, Any]]
+) -> dict[str, int]:
+    applied: dict[str, int] = {}
+    new_chargers: dict[str, Charger] = {}
+    for idx, s in enumerate(custom_stations, start=1):
+        raw_nid = str(s.get("node_id") or f"CUSTOM_{idx}")
+        nid = raw_nid[3:] if raw_nid.startswith("CH_") else raw_nid
+        cid = f"CH_{nid}"
+        lat_val = s.get("lat")
+        lon_val = s.get("lon")
+        name_val = s.get("name")
+        if (lat_val is None or lon_val is None) and nid in inst.nodes:
+            node = inst.nodes[nid]
+            lat_val = node.lat
+            lon_val = node.lon
+            name_val = name_val or node.name
+        if lat_val is None or lon_val is None:
+            continue
+        rank = int(s.get("rank") or idx)
+        new_chargers[cid] = Charger(
+            node_id=cid,
+            name=f"ЗС {name_val or nid} (Swap)",
+            lat=float(lat_val),
+            lon=float(lon_val),
+            mode="swap",
+            turnaround_min=10.0,
+            charge_cost_rub=1000.0,
+            capacity_slots=4,
+            has_lte_sync=True,
+            enabled=True,
+        )
+        applied[cid] = rank
     if new_chargers:
         inst.chargers = new_chargers
     return applied
@@ -189,12 +227,19 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
         if depots_mode == "yakutsk_only" and "YAKUTSK" in inst.depots:
             inst.depots = {"YAKUTSK": inst.depots["YAKUTSK"]}
 
-    elrp_ranks = _apply_elrp_chargers_if_requested(inst, num_chargers)
+    custom_stations = payload.get("custom_stations") or []
+    if custom_stations and num_chargers != 0:
+        elrp_ranks = _apply_custom_stations(inst, custom_stations)
+        allow_chargers = bool(elrp_ranks)
+    else:
+        elrp_ranks = _apply_elrp_chargers_if_requested(inst, num_chargers)
+        allow_chargers = num_chargers > 0
+
     geo = GeoCache(inst)
     res = ALNSSolver(
         seed=42,
         iterations=iterations,
-        allow_chargers=(num_chargers > 0),
+        allow_chargers=allow_chargers,
     ).solve(inst, geo=geo)
 
     demand_df = _build_demand_df(inst, res)
@@ -228,6 +273,44 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
             },
         }
     )
+
+
+def run_elrp_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
+    """Run ELRP optimal swap-charger selection on the active demo dataset."""
+    source = str(payload.get("source") or "builtin_pilot")
+    fleet_mode = str(payload.get("fleet_mode") or "pilot_sm")
+    depots_mode = str(payload.get("depots_mode") or "pilot_2_depots")
+    week = payload.get("week") or None
+    max_stations = max(1, min(4, int(payload.get("max_stations", 3))))
+    top_m = max(3, min(10, int(payload.get("top_m", 6))))
+    search_iterations = max(15, min(60, int(payload.get("search_iterations", 25))))
+    verify_iterations = max(30, min(120, int(payload.get("verify_iterations", 50))))
+
+    fleet_counts: dict[UAVClass, int] = (
+        {"S": 6, "M": 6, "L": 3} if fleet_mode == "full_sml" else {"S": 6, "M": 6, "L": 0}
+    )
+    dep_mode = "yakutsk_only" if depots_mode == "yakutsk_only" else "pilot_2_depots"
+
+    csv_path: Path | None = None
+    csv_text: str | None = None
+    if source == "uploaded_csv" and payload.get("csv_text"):
+        csv_text = str(payload["csv_text"])
+    elif source == "sample_team_csv" and SAMPLE_CSV_PATH.exists():
+        csv_path = SAMPLE_CSV_PATH
+
+    res = optimize_charger_placement(
+        seed=42,
+        max_stations=max_stations,
+        top_m=top_m,
+        search_iterations=search_iterations,
+        verify_iterations=verify_iterations,
+        fleet_counts=fleet_counts,
+        csv_path=csv_path,
+        csv_text=csv_text,
+        week=week,
+        depots_mode=dep_mode,
+    )
+    return _sanitize_json(res)
 
 
 def get_demo_meta() -> dict[str, Any]:
@@ -268,16 +351,18 @@ def _render_demo_html() -> str:
   <meta charset="utf-8" />
   <title>AirBridge Ops · Live Demo (Sakha UAV Logistics)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/deck.gl@8.9.35/dist.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     html, body { margin: 0; padding: 0; height: 100%; background: #0b1120; color: #e2e8f0; overflow: hidden; }
-    .layout { display: grid; grid-template-columns: 330px 1fr; height: 100vh; }
+    .layout { display: grid; grid-template-columns: 335px 1fr; height: 100vh; }
     .sidebar {
       background: #0f172a; border-right: 1px solid #1e293b; padding: 14px 16px;
-      overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
     .brand h1 { font-size: 16px; margin: 0; color: #38bdf8; }
     .brand p { font-size: 11.5px; margin: 3px 0 0 0; color: #94a3b8; }
@@ -289,7 +374,12 @@ def _render_demo_html() -> str:
       background: #0284c7; color: #fff; border: 1px solid #38bdf8; border-radius: 8px;
       padding: 9px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary:disabled, .btn-elrp:disabled { opacity: 0.55; cursor: wait; }
+    .btn-elrp {
+      background: #4c0519; color: #fecdd3; border: 1px solid #f43f5e; border-radius: 8px;
+      padding: 8px 10px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .btn-elrp:hover { background: #881337; }
     .btn-row { display: flex; gap: 6px; }
     .btn-sec {
       flex: 1; background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
@@ -315,11 +405,43 @@ def _render_demo_html() -> str:
     .content { flex: 1; position: relative; min-height: 0; overflow: hidden; }
     .pane { position: absolute; inset: 0; display: none; overflow: auto; }
     .pane.active { display: block; }
-    #map { width: 100%; height: 100%; }
+    .map-surface { position: absolute; inset: 0; width: 100%; height: 100%; background: #0b1120; }
+    .leaflet-container { background: #0b1120; font-family: Inter, sans-serif; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0f172a; color: #e2e8f0; border: 1px solid #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .leaflet-tooltip {
+      background: rgba(15, 23, 42, 0.94); color: #e2e8f0; border: 1px solid #334155; font-size: 11.5px;
+    }
+    .map-mode-bar {
+      position: absolute; top: 12px; right: 14px; z-index: 500;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 9px;
+      padding: 5px 8px; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px);
+    }
+    .map-mode-bar .pill { font-size: 11px; color: #94a3b8; padding-left: 4px; }
+    .map-legend {
+      position: absolute; left: 14px; bottom: 16px; z-index: 500;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 9px;
+      padding: 8px 11px; font-size: 11px; line-height: 1.55; color: #cbd5e1;
+      backdrop-filter: blur(6px); pointer-events: none;
+    }
+    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .leg-line { display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+    .st-depot {
+      background: #0284c7; color: #fff; border: 2px solid #e0f2fe; border-radius: 6px;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+    .st-charger {
+      background: #e11d48; color: #fff; border: 2px solid #ffe4e6; border-radius: 50%;
+      font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.75);
+    }
     .offline-drawer {
       position: absolute; right: 16px; bottom: 16px; width: 450px; max-height: 48%;
-      background: rgba(15, 23, 42, 0.94); border: 1px solid #334155; border-radius: 10px;
-      padding: 12px; overflow-y: auto; z-index: 10; font-size: 11.5px; display: none;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; overflow-y: auto; z-index: 600; font-size: 11.5px; display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
     .offline-drawer.open { display: block; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -374,6 +496,7 @@ def _render_demo_html() -> str:
         <option value="3">3 оптимальные ELRP-станции (Тюнгюлю, Майя, Кердём)</option>
         <option value="0">0 станций (Baseline без зарядок)</option>
         <option value="5">5 станций (расширенная сеть)</option>
+        <option value="elrp_live" id="optElrpLive" style="display:none;">Подобранные ELRP (текущий CSV)</option>
       </select>
       <select id="fleetSelect">
         <option value="pilot_sm">Парк пилота 2027 (S=6, M=6, L=0)</option>
@@ -390,10 +513,11 @@ def _render_demo_html() -> str:
     </div>
 
     <button class="btn-primary" id="runBtn">Пересчитать ALNS</button>
+    <button class="btn-elrp" id="elrpBtn">Подобрать вышки (ELRP) по этим данным</button>
 
     <div class="group">
       <label class="title">4. Слои карты и демо-сценарии</label>
-      <label class="chk"><input type="checkbox" id="chkHex" checked /> Hexbin 3D плотность спроса (кг)</label>
+      <label class="chk"><input type="checkbox" id="chkHex" checked /> Плотность спроса (кг)</label>
       <label class="chk"><input type="checkbox" id="chkArcs" checked /> Дуги маршрутов (LTE / Offline)</label>
       <label class="chk"><input type="checkbox" id="chkStations" checked /> Базы (DEPOT) и ЗС (CHARGER)</label>
       <label class="chk"><input type="checkbox" id="chkNodes" checked /> Точки сёл</label>
@@ -416,7 +540,7 @@ def _render_demo_html() -> str:
         <div class="kpi"><div class="v" id="kTime">—</div><div class="l">Расчёт ALNS</div></div>
       </div>
       <div class="tabs">
-        <button class="tab active" data-pane="paneMap">3D Карта Сахи</button>
+        <button class="tab active" data-pane="paneMap">Карта Сахи</button>
         <button class="tab" data-pane="paneTables">Маршруты и Решения</button>
         <button class="tab" data-pane="paneCharts">Аналитика (6 графиков)</button>
       </div>
@@ -424,7 +548,22 @@ def _render_demo_html() -> str:
 
     <div class="content">
       <div id="paneMap" class="pane active">
-        <div id="map"></div>
+        <div id="map2d" class="map-surface"></div>
+        <div id="map3d" class="map-surface" style="display:none;"></div>
+
+        <div class="map-mode-bar" id="mapModeBar">
+          <button class="btn-sec active" id="btnMode2d" style="padding:3px 9px;">2D Карта</button>
+          <button class="btn-sec" id="btnMode3d" style="padding:3px 9px;">3D WebGL</button>
+          <span class="pill" id="mapModePill">Leaflet 2D</span>
+        </div>
+
+        <div class="map-legend">
+          <div><span class="leg-dot" style="background:#38bdf8;"></span>База (DEPOT) &nbsp; <span class="leg-dot" style="background:#f43f5e;"></span>Swap-станция (ELRP)</div>
+          <div><span class="leg-dot" style="background:#10b981;"></span>Село (обслужено БПЛА) &nbsp; <span class="leg-dot" style="background:#64748b;"></span>Наземка / отказ</div>
+          <div><span class="leg-line" style="background:#10b981;"></span>LTE Online &nbsp; <span class="leg-line" style="background:#f59e0b;"></span>Offline (Store-and-Forward)</div>
+        </div>
+
+        <div id="elrpDrawer" class="offline-drawer" style="left:14px; right:auto; bottom:92px; width:470px;"></div>
         <div id="offlineDrawer" class="offline-drawer"></div>
       </div>
 
@@ -460,7 +599,23 @@ def _render_demo_html() -> str:
 let STATE = null;
 let SHOW_PILOT = false;
 let UPLOADED_CSV_TEXT = null;
+let CUSTOM_ELRP_STATIONS = null;
 let deckgl = null;
+let leafletMap = null;
+let leafletLayers = null;
+let lastFitSignature = null;
+
+function detectWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) {
+    return false;
+  }
+}
+
+const HAS_WEBGL = detectWebGL();
+let MAP_MODE = (HAS_WEBGL && typeof deck !== 'undefined') ? '3d' : '2d';
 
 function setStatus(msg, isError = false) {
   const el = document.getElementById('csvStatus');
@@ -468,15 +623,228 @@ function setStatus(msg, isError = false) {
   el.style.color = isError ? '#f87171' : '#94a3b8';
 }
 
+function updateMapModeUi(note) {
+  const m2 = document.getElementById('map2d');
+  const m3 = document.getElementById('map3d');
+  const b2 = document.getElementById('btnMode2d');
+  const b3 = document.getElementById('btnMode3d');
+  const pill = document.getElementById('mapModePill');
+  m2.style.display = MAP_MODE === '2d' ? 'block' : 'none';
+  m3.style.display = MAP_MODE === '3d' ? 'block' : 'none';
+  b2.classList.toggle('active', MAP_MODE === '2d');
+  b3.classList.toggle('active', MAP_MODE === '3d');
+  if (!HAS_WEBGL) {
+    b3.title = 'WebGL отключён в настройках браузера';
+    pill.textContent = note || '2D Leaflet (WebGL отключён)';
+  } else {
+    pill.textContent = note || (MAP_MODE === '3d' ? 'Deck.gl 3D' : 'Leaflet 2D');
+  }
+}
+
+function heatColor(kg) {
+  if (kg >= 80) return '#b01729';
+  if (kg >= 45) return '#e15759';
+  if (kg >= 25) return '#f28e2b';
+  if (kg >= 12) return '#f5d061';
+  if (kg >= 5) return '#5dbb9f';
+  return '#12939a';
+}
+
+function curvedArcLatLngs(lat1, lon1, lat2, lon2, bend) {
+  const pts = [];
+  const dLat = lat2 - lat1;
+  const dLon = lon2 - lon1;
+  const norm = Math.hypot(dLat, dLon) || 1e-6;
+  const midLat = (lat1 + lat2) * 0.5 + (-dLon / norm) * norm * bend;
+  const midLon = (lon1 + lon2) * 0.5 + (dLat / norm) * norm * bend;
+  const steps = 14;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const inv = 1 - t;
+    pts.push([
+      inv * inv * lat1 + 2 * inv * t * midLat + t * t * lat2,
+      inv * inv * lon1 + 2 * inv * t * midLon + t * t * lon2
+    ]);
+  }
+  return pts;
+}
+
+function renderSvgFallbackMap() {
+  if (!STATE) return;
+  const box = document.getElementById('map2d');
+  const coords = [];
+  (STATE.demand || []).forEach(d => coords.push([d.lat, d.lon]));
+  (STATE.stations || []).forEach(s => coords.push([s.lat, s.lon]));
+  if (!coords.length) { box.innerHTML = ''; return; }
+  const lats = coords.map(c => c[0]), lons = coords.map(c => c[1]);
+  const minLat = Math.min(...lats) - 0.15, maxLat = Math.max(...lats) + 0.15;
+  const minLon = Math.min(...lons) - 0.25, maxLon = Math.max(...lons) + 0.25;
+  const W = 1000, H = 640, pad = 40;
+  const px = lon => pad + ((lon - minLon) / Math.max(1e-6, maxLon - minLon)) * (W - 2 * pad);
+  const py = lat => H - pad - ((lat - minLat) / Math.max(1e-6, maxLat - minLat)) * (H - 2 * pad);
+
+  const showHex = document.getElementById('chkHex').checked;
+  const showArcs = document.getElementById('chkArcs').checked;
+  const showStations = document.getElementById('chkStations').checked;
+  const showNodes = document.getElementById('chkNodes').checked;
+  const arcs = SHOW_PILOT ? STATE.arcs_pilot : STATE.arcs_all;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;background:#0b1120;">`;
+  if (showHex) {
+    (STATE.demand || []).forEach(d => {
+      const r = 8 + Math.sqrt(d.total_kg || 1) * 2.2;
+      svg += `<circle cx="${px(d.lon)}" cy="${py(d.lat)}" r="${r}" fill="${heatColor(d.total_kg || 0)}" fill-opacity="0.25"/>`;
+    });
+  }
+  if (showArcs) {
+    (arcs || []).forEach(a => {
+      const col = a.link_state === 'BLIND_OFFLINE' ? '#f59e0b' : (a.uses_charger ? '#38bdf8' : '#10b981');
+      const dash = a.link_state === 'BLIND_OFFLINE' ? 'stroke-dasharray="6,5"' : '';
+      svg += `<line x1="${px(a.start_lon)}" y1="${py(a.start_lat)}" x2="${px(a.end_lon)}" y2="${py(a.end_lat)}" stroke="${col}" stroke-width="2.4" ${dash}/>`;
+    });
+  }
+  if (showNodes) {
+    (STATE.demand || []).forEach(d => {
+      const col = d.service_status === 'SERVED' ? '#10b981' : '#64748b';
+      svg += `<circle cx="${px(d.lon)}" cy="${py(d.lat)}" r="5" fill="${col}" stroke="#0f172a" stroke-width="1.2"><title>${d.settlement_name}: ${d.total_kg} кг (${d.service_status})</title></circle>`;
+    });
+  }
+  if (showStations) {
+    (STATE.stations || []).filter(s => s.enabled).forEach(s => {
+      const col = s.station_type === 'DEPOT' ? '#38bdf8' : '#f43f5e';
+      svg += `<circle cx="${px(s.lon)}" cy="${py(s.lat)}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${px(s.lon)+11}" y="${py(s.lat)+4}" fill="#e2e8f0" font-size="11">${s.name}</text>`;
+    });
+  }
+  svg += `</svg>`;
+  box.innerHTML = svg;
+  updateMapModeUi('SVG режим (офлайн)');
+}
+
+function ensureLeaflet() {
+  if (leafletMap) return leafletMap;
+  if (typeof L === 'undefined') return null;
+  leafletMap = L.map('map2d', { center: [61.82, 130.15], zoom: 8, zoomControl: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 18
+  }).addTo(leafletMap);
+  leafletLayers = {
+    demand: L.layerGroup().addTo(leafletMap),
+    arcs: L.layerGroup().addTo(leafletMap),
+    nodes: L.layerGroup().addTo(leafletMap),
+    stations: L.layerGroup().addTo(leafletMap)
+  };
+  return leafletMap;
+}
+
+function renderLeafletMap() {
+  if (!STATE) return;
+  const map = ensureLeaflet();
+  if (!map || !leafletLayers) {
+    renderSvgFallbackMap();
+    return;
+  }
+  updateMapModeUi();
+  leafletLayers.demand.clearLayers();
+  leafletLayers.arcs.clearLayers();
+  leafletLayers.nodes.clearLayers();
+  leafletLayers.stations.clearLayers();
+
+  const showHex = document.getElementById('chkHex').checked;
+  const showArcs = document.getElementById('chkArcs').checked;
+  const showStations = document.getElementById('chkStations').checked;
+  const showNodes = document.getElementById('chkNodes').checked;
+  const arcs = SHOW_PILOT ? (STATE.arcs_pilot || []) : (STATE.arcs_all || []);
+  const boundsPts = [];
+
+  if (showHex) {
+    (STATE.demand || []).forEach(d => {
+      const kg = Number(d.total_kg || 0);
+      const col = heatColor(kg);
+      L.circle([d.lat, d.lon], {
+        radius: 2200 + Math.sqrt(Math.max(1, kg)) * 950,
+        color: col,
+        weight: 1,
+        opacity: 0.45,
+        fillColor: col,
+        fillOpacity: 0.22
+      }).bindTooltip(`<b>Спрос: ${d.settlement_name}</b><br/>Масса: <b>${kg.toFixed(1)} кг</b><br/>Статус: ${d.service_status}`)
+        .addTo(leafletLayers.demand);
+    });
+  }
+
+  if (showArcs) {
+    arcs.forEach((a, idx) => {
+      const isOffline = a.link_state === 'BLIND_OFFLINE';
+      const col = isOffline ? '#f59e0b' : (a.uses_charger ? '#38bdf8' : '#10b981');
+      const bend = (idx % 2 === 0 ? 1 : -1) * 0.14;
+      const pts = curvedArcLatLngs(a.start_lat, a.start_lon, a.end_lat, a.end_lon, bend);
+      L.polyline(pts, {
+        color: col,
+        weight: SHOW_PILOT ? 4.5 : 3.0,
+        opacity: 0.9,
+        dashArray: isOffline ? '8 6' : null
+      }).bindTooltip(
+        `<b>${a.pilot_label || a.route_id}</b> (класс ${a.uav_class})<br/>${a.from_id} → ${a.to_id}<br/>${a.leg_dist_km} км · <b>${a.link_state}</b> · АКБ ${a.battery_pct_after}%`
+      ).bindPopup(
+        `<b>Рейс ${a.route_id}</b> (${a.uav_class})<br/>Плечо: ${a.from_id} → ${a.to_id}<br/>Дистанция: ${a.leg_dist_km} км<br/>Груз на борту: ${a.cargo_onboard_kg} кг<br/>АКБ после плеча: ${a.battery_pct_after}%<br/>Связь: <b>${a.link_state}</b>`
+      ).addTo(leafletLayers.arcs);
+    });
+  }
+
+  if (showNodes) {
+    (STATE.demand || []).forEach(d => {
+      boundsPts.push([d.lat, d.lon]);
+      const col = d.service_status === 'SERVED' ? '#10b981' : (d.service_status === 'GROUND_ONLY' ? '#64748b' : '#ef4444');
+      const r = Math.min(11, Math.max(5, 4 + Math.sqrt(Math.max(100, d.population || 500)) * 0.06));
+      L.circleMarker([d.lat, d.lon], {
+        radius: r,
+        color: '#0f172a',
+        weight: 1.5,
+        fillColor: col,
+        fillOpacity: 0.92
+      }).bindTooltip(`<b>${d.settlement_name}</b> (${d.district})<br/>${d.service_status} · ${d.total_kg} кг`)
+        .bindPopup(
+          `<b>${d.settlement_name}</b> (${d.district})<br/>Доступ: ${d.access_type} · LTE: ${d.has_lte ? 'Да' : 'Нет'}<br/>Спрос: <b>${d.total_kg} кг</b><br/>Статус: <b>${d.service_status}</b><br/><small>${d.decision_reason}</small>`
+        ).addTo(leafletLayers.nodes);
+    });
+  }
+
+  if (showStations) {
+    (STATE.stations || []).filter(s => s.enabled).forEach(s => {
+      boundsPts.push([s.lat, s.lon]);
+      const isDepot = s.station_type === 'DEPOT';
+      const labelTxt = isDepot ? 'Б' : (s.elrp_rank ? `#${s.elrp_rank}` : 'ЗС');
+      const icon = L.divIcon({
+        className: isDepot ? 'st-depot' : 'st-charger',
+        html: labelTxt,
+        iconSize: isDepot ? [24, 24] : [26, 26],
+        iconAnchor: isDepot ? [12, 12] : [13, 13]
+      });
+      L.marker([s.lat, s.lon], { icon })
+        .bindTooltip(`<b>${s.name}</b> (${s.station_type})`, { direction: 'top', offset: [0, -10] })
+        .bindPopup(
+          `<b>${s.name}</b><br/>Тип: ${s.station_type} (${s.mode})<br/>CAPEX: ${(Number(s.capex_rub || 0) / 1e6).toFixed(1)}M ₽ · OPEX: ${(Number(s.opex_month_rub || 0) / 1e3).toFixed(0)}k ₽/мес`
+        ).addTo(leafletLayers.stations);
+    });
+  }
+
+  const sig = `${(STATE.meta || {}).source || ''}_${boundsPts.length}`;
+  if (boundsPts.length >= 2 && sig !== lastFitSignature) {
+    lastFitSignature = sig;
+    map.fitBounds(boundsPts, { padding: [36, 36], maxZoom: 10 });
+  }
+  setTimeout(() => map.invalidateSize(), 40);
+}
+
 function ensureDeck() {
   if (deckgl) return deckgl;
-  if (typeof deck === 'undefined') {
-    setStatus('Ошибка: библиотека 3D-карты (deck.gl) не загрузилась с CDN. Вкладки «Маршруты» и «Аналитика» работают.', true);
+  if (!HAS_WEBGL || typeof deck === 'undefined') {
     return null;
   }
   try {
     deckgl = new deck.DeckGL({
-      container: 'map',
+      container: 'map3d',
       mapStyle: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
       initialViewState: { longitude: 130.15, latitude: 61.82, zoom: 7.4, pitch: 45, bearing: 12 },
       controller: true,
@@ -500,16 +868,23 @@ function ensureDeck() {
       }
     });
   } catch (err) {
-    setStatus(`WebGL/карта недоступна (${err.message}). Проверьте «Маршруты» и «Аналитика».`, true);
     deckgl = null;
+    MAP_MODE = '2d';
+    updateMapModeUi('2D Leaflet (WebGL ошибка)');
   }
   return deckgl;
 }
 
-function renderMap() {
+function renderDeck3dMap() {
   if (!STATE) return;
   const gl = ensureDeck();
-  if (!gl) return;
+  if (!gl) {
+    MAP_MODE = '2d';
+    updateMapModeUi();
+    renderLeafletMap();
+    return;
+  }
+  updateMapModeUi();
   const showHex = document.getElementById('chkHex').checked;
   const showArcs = document.getElementById('chkArcs').checked;
   const showStations = document.getElementById('chkStations').checked;
@@ -576,6 +951,15 @@ function renderMap() {
   gl.setProps({layers});
 }
 
+function renderMap() {
+  if (!STATE) return;
+  if (MAP_MODE === '3d') {
+    renderDeck3dMap();
+  } else {
+    renderLeafletMap();
+  }
+}
+
 function renderTables() {
   if (!STATE) return;
   const rRows = STATE.routes.map(r => `
@@ -627,6 +1011,26 @@ function renderOfflineDrawer() {
     <table><thead><tr><th>t</th><th>Точка</th><th>Связь</th><th>SHA-256</th><th>Действие Edge-агента</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+function renderElrpDrawer(elrp) {
+  const rec = (elrp.recommended_stations || []).map(s => `#${s.rank} <b>${s.name}</b>`).join(', ');
+  const histRows = (elrp.selection_history || []).map(h => `
+    <tr>
+      <td>${h.k}</td>
+      <td>${h.added_name}</td>
+      <td>${(h.weighted_net_benefit_rub / 1000).toFixed(1)}k ₽</td>
+      <td>${h.weighted_served_pct.toFixed(1)}%</td>
+      <td>${h.capex_mln_rub}M / ${h.cum_payback_months ?? '—'} мес</td>
+    </tr>`).join('');
+  const drawer = document.getElementById('elrpDrawer');
+  drawer.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <b style="color:#fda4af;">ELRP Оптимум (K* = ${elrp.recommended_k}): ${rec || '—'}</b>
+      <button class="btn-sec" style="flex:0; padding:2px 8px;" onclick="document.getElementById('elrpDrawer').classList.remove('open')">×</button>
+    </div>
+    <table><thead><tr><th>K</th><th>Добавлена</th><th>Выгода/нед</th><th>Охват</th><th>CAPEX / Окупаемость</th></tr></thead><tbody>${histRows}</tbody></table>`;
+  drawer.classList.add('open');
+}
+
 async function runSolve() {
   const btn = document.getElementById('runBtn');
   btn.disabled = true;
@@ -634,13 +1038,16 @@ async function runSolve() {
   setStatus('Выполняется расчёт маршрутов...');
   try {
     const src = document.getElementById('srcSelect').value;
+    const chVal = document.getElementById('chargerSelect').value;
+    const useCustom = chVal === 'elrp_live' && CUSTOM_ELRP_STATIONS && CUSTOM_ELRP_STATIONS.length > 0;
     const payload = {
       source: src,
       week: document.getElementById('weekSelect').value || null,
       csv_text: src === 'uploaded_csv' ? UPLOADED_CSV_TEXT : null,
       season_mode: document.getElementById('seasonSelect').value,
       temp_c: parseFloat(document.getElementById('tempSlider').value),
-      num_chargers: parseInt(document.getElementById('chargerSelect').value, 10),
+      num_chargers: useCustom ? CUSTOM_ELRP_STATIONS.length : parseInt(chVal, 10),
+      custom_stations: useCustom ? CUSTOM_ELRP_STATIONS : null,
       fleet_mode: document.getElementById('fleetSelect').value,
       depots_mode: document.getElementById('depotsSelect').value,
       era_mode: document.getElementById('eraSelect').value,
@@ -675,6 +1082,56 @@ async function runSolve() {
   }
 }
 
+async function runElrpPlacement() {
+  const btn = document.getElementById('elrpBtn');
+  btn.disabled = true;
+  btn.textContent = 'Ищу оптимальные вышки (ELRP)...';
+  setStatus('ELRP перебирает LTE-кандидаты (-10°C / -20°C)...');
+  try {
+    const src = document.getElementById('srcSelect').value;
+    const payload = {
+      source: src,
+      week: document.getElementById('weekSelect').value || null,
+      csv_text: src === 'uploaded_csv' ? UPLOADED_CSV_TEXT : null,
+      fleet_mode: document.getElementById('fleetSelect').value,
+      depots_mode: document.getElementById('depotsSelect').value,
+      max_stations: 3,
+      top_m: 6,
+      search_iterations: 25,
+      verify_iterations: 50
+    };
+    const resp = await fetch('/api/elrp', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const elrp = await resp.json();
+    if (!resp.ok || elrp.error) {
+      throw new Error(elrp.error || `HTTP ${resp.status}`);
+    }
+    CUSTOM_ELRP_STATIONS = elrp.recommended_stations || [];
+    const opt = document.getElementById('optElrpLive');
+    opt.style.display = 'block';
+    opt.textContent = `${CUSTOM_ELRP_STATIONS.length} ELRP-станции (${CUSTOM_ELRP_STATIONS.map(s => s.name).join(', ')})`;
+    document.getElementById('chargerSelect').value = 'elrp_live';
+    renderElrpDrawer(elrp);
+    await runSolve();
+  } catch (err) {
+    setStatus(`Ошибка ELRP: ${err.message}`, true);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Подобрать вышки (ELRP) по этим данным';
+  }
+}
+
+function clearCustomElrp() {
+  CUSTOM_ELRP_STATIONS = null;
+  document.getElementById('optElrpLive').style.display = 'none';
+  if (document.getElementById('chargerSelect').value === 'elrp_live') {
+    document.getElementById('chargerSelect').value = '3';
+  }
+  document.getElementById('elrpDrawer').classList.remove('open');
+}
+
 function downloadCsv(filename, text) {
   const blob = new Blob([text], {type: 'text/csv;charset=utf-8;'});
   const a = document.createElement('a');
@@ -694,16 +1151,20 @@ document.getElementById('tempSlider').addEventListener('input', e => {
 });
 document.getElementById('srcSelect').addEventListener('change', e => {
   document.getElementById('weekSelect').style.display = e.target.value === 'sample_team_csv' ? 'block' : 'none';
+  clearCustomElrp();
 });
 document.getElementById('csvUpload').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
   UPLOADED_CSV_TEXT = await f.text();
   document.getElementById('srcSelect').value = 'uploaded_csv';
+  document.getElementById('weekSelect').style.display = 'none';
+  clearCustomElrp();
   document.getElementById('csvStatus').textContent = `Загружен: ${f.name} (${UPLOADED_CSV_TEXT.length} Б)`;
   runSolve();
 });
 document.getElementById('runBtn').addEventListener('click', runSolve);
+document.getElementById('elrpBtn').addEventListener('click', runElrpPlacement);
 ['chkHex','chkArcs','chkStations','chkNodes'].forEach(id => document.getElementById(id).addEventListener('change', renderMap));
 document.getElementById('btnAll').addEventListener('click', () => {
   SHOW_PILOT = false; document.getElementById('btnAll').classList.add('active'); document.getElementById('btnPilot').classList.remove('active'); renderMap();
@@ -714,6 +1175,20 @@ document.getElementById('btnPilot').addEventListener('click', () => {
 document.getElementById('btnOffline').addEventListener('click', () => {
   document.getElementById('offlineDrawer').classList.toggle('open');
 });
+document.getElementById('btnMode2d').addEventListener('click', () => {
+  MAP_MODE = '2d';
+  updateMapModeUi();
+  renderMap();
+});
+document.getElementById('btnMode3d').addEventListener('click', () => {
+  if (!HAS_WEBGL || typeof deck === 'undefined') {
+    updateMapModeUi('WebGL отключён → работаем в 2D');
+    return;
+  }
+  MAP_MODE = '3d';
+  updateMapModeUi();
+  renderMap();
+});
 document.getElementById('dlRoutes').addEventListener('click', () => STATE && downloadCsv('routes_executed.csv', STATE.csv_exports.routes_csv));
 document.getElementById('dlDecisions').addEventListener('click', () => STATE && downloadCsv('order_decisions.csv', STATE.csv_exports.decisions_csv));
 
@@ -722,12 +1197,16 @@ document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', (
   document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById(btn.dataset.pane).classList.add('active');
+  if (btn.dataset.pane === 'paneMap' && leafletMap && MAP_MODE === '2d') {
+    setTimeout(() => leafletMap.invalidateSize(), 50);
+  }
 }));
 document.getElementById('chartSelect').addEventListener('change', e => {
   document.getElementById('chartFrame').src = `/charts/${e.target.value}`;
 });
 
 (async function init() {
+  updateMapModeUi();
   const meta = await (await fetch('/api/meta')).json();
   const wSel = document.getElementById('weekSelect');
   (meta.sample_weeks || []).forEach(w => {
@@ -786,14 +1265,17 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
-        if path != "/api/solve":
+        if path not in {"/api/solve", "/api/elrp"}:
             self._send_json(404, {"error": "Not found"})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             raw = self.rfile.read(length) if length > 0 else b"{}"
             payload = json.loads(raw.decode("utf-8"))
-            res = solve_demo_request(payload)
+            if path == "/api/elrp":
+                res = run_elrp_demo_request(payload)
+            else:
+                res = solve_demo_request(payload)
             self._send_json(200, res)
         except Exception as exc:
             self._send_json(400, {"error": str(exc)})

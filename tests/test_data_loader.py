@@ -118,15 +118,50 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
             assert r.status == 200
             html = r.read().decode("utf-8")
             assert "AirBridge Ops" in html
+            assert "leaflet@1.9.4" in html
+            assert "renderLeafletMap" in html
+            assert "detectWebGL" in html
+            assert "/api/elrp" in html
 
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/meta") as r:
             assert r.status == 200
             meta = json.loads(r.read().decode("utf-8"))
             assert "charts" in meta
 
+        elrp_req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/elrp",
+            data=json.dumps(
+                {
+                    "source": "sample_team_csv",
+                    "max_stations": 2,
+                    "top_m": 4,
+                    "search_iterations": 15,
+                    "verify_iterations": 25,
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(elrp_req) as r:
+            assert r.status == 200
+            elrp_raw = r.read()
+            assert b"NaN" not in elrp_raw
+            assert b"Infinity" not in elrp_raw
+            elrp_payload = json.loads(elrp_raw.decode("utf-8"))
+            assert elrp_payload["data_source"]["type"] == "team_csv"
+            assert len(elrp_payload["recommended_stations"]) >= 1
+            assert len(elrp_payload["selection_history"]) == 3
+
         req = urllib.request.Request(
             f"http://127.0.0.1:{port}/api/solve",
-            data=json.dumps({"source": "builtin_pilot", "iterations": 25}).encode("utf-8"),
+            data=json.dumps(
+                {
+                    "source": "sample_team_csv",
+                    "num_chargers": len(elrp_payload["recommended_stations"]),
+                    "custom_stations": elrp_payload["recommended_stations"],
+                    "iterations": 25,
+                }
+            ).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
@@ -137,6 +172,9 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
             assert b"Infinity" not in raw_bytes
             payload = json.loads(raw_bytes.decode("utf-8"))
             assert payload["kpis"]["total_routes"] >= 1
+            rec_ch_ids = {f"CH_{s['node_id']}" for s in elrp_payload["recommended_stations"]}
+            served_station_ids = {s["station_id"] for s in payload["stations"] if s["enabled"]}
+            assert rec_ch_ids.issubset(served_station_ids)
     finally:
         server.shutdown()
         server.server_close()

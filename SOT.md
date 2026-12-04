@@ -52,7 +52,10 @@
      - `sakha_kepler_map.html` (автономная 3D-карта Deck.gl + CARTO Dark Matter с 3D Hexbin, дугами и тумблером «Все маршруты ALNS / 3 маршрута пилота 2027»),
      - `README_KEPLER.md`.
 5. `f6acb6a` — `docs: add SOT.md project source of truth and agent handoff`
-6. *(Текущие изменения)* — добавлены адаптер недельных CSV в кг `uav_routing/data_loader.py` (`load_weekly_csv`, `load_weekly_csv_text`, `export_service_datasets`, `export_sample_team_csv` + авто-сплит грузов >20 кг), интерактивное веб-демо без внешних фреймворков `uav_routing/demo_server.py` (порт `8080`, пересчёт ALNS, 3D-карта Deck.gl, лог `Store-and-Forward` SHA-256, блокировка ЭРА-ГЛОНАСС, 6 графиков бенчмарка), `tests/test_data_loader.py`, пример `data/sample_team_weekly_orders.csv` и выгрузка `reports/service_output/{routes_executed,order_decisions}.csv`.
+6. `22b3d84` & `0dc9065` — добавлены адаптер недельных CSV в кг `uav_routing/data_loader.py` (`load_weekly_csv`, `load_weekly_csv_text`, `export_service_datasets`, `export_sample_team_csv` + авто-сплит грузов >20 кг), интерактивное веб-демо без внешних фреймворков `uav_routing/demo_server.py` (порт `8080`, RFC-чистый JSON без `NaN`), `tests/test_data_loader.py`, пример `data/sample_team_weekly_orders.csv` и выгрузка `reports/service_output/{routes_executed,order_decisions}.csv`.
+7. *(Текущие изменения)* —
+   - **`uav_routing/charger_placement.py` унифицирован с `data_loader.py`:** `optimize_charger_placement()` и CLI (`--csv`, `--week`, `--depots`, `--fleet`) теперь работают напрямую на командном недельном CSV в кг (а не только на синтетике); исправлен баг агрегации нескольких заказов/категорий на одном узле в `score_candidate_sites()`.
+   - **`uav_routing/demo_server.py` (карта + живой ELRP):** добавлена интерактивная 2D-карта на **Leaflet@1.9.4 + CARTO Dark Matter** с автоматическим определением WebGL (работает даже когда WebGL отключён в браузере), переключением 2D/3D, аварийным офлайн-SVG режимом, эндпоинтом `POST /api/elrp` и кнопкой **«Подобрать вышки (ELRP) по этим данным»** (подбирает станции по активному CSV и тут же прокидывает их в `/api/solve`).
 
 ### Примечание по импортам
 `uav_routing/__init__.py` пока экспортирует только модули из `e777475` (`models`, `physics`, `synthetic_data`, `solver_baselines`, `solver_alns`). Новые модули импортируются напрямую:
@@ -237,6 +240,8 @@ from uav_routing.demo_server import solve_demo_request, start_demo_server
 
 # 5. Автоподбор оптимальных Swap-зарядок (ELRP -> K*=3: Тюнгюлю, Майя, Кердём)
 .venv/bin/python -m uav_routing.charger_placement
+# Или сразу по командному CSV в кг:
+.venv/bin/python -m uav_routing.charger_placement --csv data/sample_team_weekly_orders.csv --max-stations 3 --top-m 6
 
 # 6. Экспорт CSV для Kepler.gl + генерация автономной 3D-карты sakha_kepler_map.html
 .venv/bin/python -m uav_routing.kepler_export

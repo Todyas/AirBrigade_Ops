@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -65,26 +67,35 @@ def score_candidate_sites(
 ) -> list[dict[str, Any]]:
     """Score all non-depot settlements with 4G/power by surrounding isolated demand (Hexbin proxy)."""
     _ = geo  # kept for symmetric API with solver calls
-    orders_by_node = {o.node_id: o for o in inst.orders}
+    demand_by_node: dict[str, float] = {}
+    for o in inst.orders:
+        demand_by_node[o.node_id] = demand_by_node.get(o.node_id, 0.0) + o.total_mass_kg
+
+    customer_nodes = [
+        (nid, node) for nid, node in inst.nodes.items() if node.node_type == "CUSTOMER"
+    ]
+    lte_nodes = [(nid, node) for nid, node in customer_nodes if node.has_lte]
+    eligible_nodes = lte_nodes if lte_nodes else customer_nodes
+
     candidates: list[dict[str, Any]] = []
-
-    for nid, node in inst.nodes.items():
-        if node.node_type != "CUSTOMER" or not node.has_lte:
-            continue
-
+    for nid, node in eligible_nodes:
         iso_demand_kg = 0.0
         iso_count = 0
         for other_id, other in inst.nodes.items():
             if other.node_type != "CUSTOMER" or other.access_type == "YEAR_ROUND":
                 continue
             d_km = haversine_km(node.lat, node.lon, other.lat, other.lon) * inst.k_detour
-            if d_km <= radius_km and other_id in orders_by_node:
-                iso_demand_kg += orders_by_node[other_id].total_mass_kg
+            if d_km <= radius_km and demand_by_node.get(other_id, 0.0) > 0.0:
+                iso_demand_kg += demand_by_node[other_id]
                 iso_count += 1
 
-        nearest_depot_km = min(
-            haversine_km(node.lat, node.lon, dep.lat, dep.lon) * inst.k_detour
-            for dep in inst.depots.values()
+        nearest_depot_km = (
+            min(
+                haversine_km(node.lat, node.lon, dep.lat, dep.lon) * inst.k_detour
+                for dep in inst.depots.values()
+            )
+            if inst.depots
+            else 0.0
         )
         candidates.append(
             {
@@ -108,35 +119,132 @@ def score_candidate_sites(
     return candidates
 
 
-def _evaluate_station_set(
+def _build_elrp_season_templates(
+    seed: int,
+    fleet_counts: dict[UAVClass, int],
+    csv_path: str | Path | None = None,
+    csv_text: str | None = None,
+    week: int | str | None = None,
+    depots_mode: str = "pilot_2_depots",
+    max_chunk_kg: float = 20.0,
+    max_radius_km: float = 220.0,
+    max_settlements: int = 60,
+    season_weights: Sequence[tuple[str, float, float]] = _SEASON_WEIGHTS,
+) -> tuple[list[tuple[str, float, float, ProblemInstance]], ProblemInstance, dict[str, Any]]:
+    """Build per-season ProblemInstance templates from either built-in synthetic data or a weekly CSV."""
+    templates: list[tuple[str, float, float, ProblemInstance]] = []
+
+    if csv_path is None and csv_text is None:
+        for season_mode, temp_c, weight in season_weights:
+            inst = generate_yakutia_instance(
+                seed=seed,
+                season_mode=season_mode,
+                num_chargers=0,
+                temp_override_c=temp_c,
+                fleet_counts=dict(fleet_counts),
+            )
+            if depots_mode == "yakutsk_only" and "YAKUTSK" in inst.depots:
+                inst.depots = {"YAKUTSK": inst.depots["YAKUTSK"]}
+            templates.append((season_mode, temp_c, weight, inst))
+        source_info: dict[str, Any] = {"type": "synthetic_builtin", "depots_mode": depots_mode}
+        return templates, templates[0][3], source_info
+
+    # Lazy import to avoid circular dependency (data_loader imports _make_swap_charger)
+    import io
+
+    from .data_loader import _read_csv_auto, infer_season_from_date, load_weekly_df
+
+    if csv_text is not None:
+        df = _read_csv_auto(io.StringIO(csv_text))
+    else:
+        df = _read_csv_auto(Path(csv_path))  # type: ignore[arg-type]
+
+    df.columns = [str(c).strip() for c in df.columns]
+    week_by_season: dict[str, Any] = {}
+    fallback_week: Any = None
+    if "week" in df.columns and not df["week"].dropna().empty:
+        avail_weeks = list(dict.fromkeys(df["week"].dropna().tolist()))
+        fallback_week = avail_weeks[0]
+        if "week_start" in df.columns:
+            for w in avail_weeks:
+                sub = df[df["week"].astype(str) == str(w)]
+                ws_vals = sub["week_start"].dropna()
+                if not ws_vals.empty:
+                    inferred = infer_season_from_date(str(ws_vals.iloc[0]))
+                    week_by_season.setdefault(inferred, w)
+
+    weeks_used: dict[str, Any] = {}
+    dep_mode_lit = "yakutsk_only" if depots_mode == "yakutsk_only" else "pilot_2_depots"
+    for season_mode, temp_c, weight in season_weights:
+        picked_week = week if week is not None else week_by_season.get(season_mode, fallback_week)
+        inst, _ = load_weekly_df(
+            df,
+            week=picked_week,
+            season_mode=season_mode,
+            temp_override_c=temp_c,
+            num_chargers=0,
+            use_elrp_stations=False,
+            fleet_counts=dict(fleet_counts),
+            depots_mode=dep_mode_lit,  # type: ignore[arg-type]
+            max_chunk_kg=max_chunk_kg,
+            max_radius_km=max_radius_km,
+            max_settlements=max_settlements,
+            seed=seed,
+        )
+        templates.append((season_mode, temp_c, weight, inst))
+        weeks_used[season_mode] = picked_week
+
+    source_info = {
+        "type": "team_csv",
+        "csv_path": str(csv_path) if csv_path is not None else None,
+        "weeks_used": weeks_used,
+        "depots_mode": depots_mode,
+    }
+    return templates, templates[0][3], source_info
+
+
+def _make_swap_charger_from_node(node: Any, node_id: str) -> Charger:
+    return Charger(
+        node_id=f"CH_{node_id}",
+        name=f"ЗС {node.name} (Swap)",
+        lat=node.lat,
+        lon=node.lon,
+        mode="swap",
+        turnaround_min=10.0,
+        charge_cost_rub=1000.0,
+        capacity_slots=4,
+        has_lte_sync=True,
+        enabled=True,
+    )
+
+
+def _evaluate_station_set_from_templates(
     station_node_ids: Sequence[str],
+    base_inst: ProblemInstance,
+    templates: Sequence[tuple[str, float, float, ProblemInstance]],
     seed: int,
     iterations: int,
-    fleet_counts: dict[UAVClass, int],
 ) -> dict[str, Any]:
-    """Evaluate a set of charger locations across offseason (-10C) and winter (-20C)."""
+    """Evaluate a set of charger locations across prebuilt season ProblemInstance templates."""
     weighted_net = 0.0
     weighted_cost_kg = 0.0
     weighted_served = 0.0
     total_charges = 0
     per_season: dict[str, dict[str, Any]] = {}
 
-    for season_mode, temp_c, weight in _SEASON_WEIGHTS:
-        inst = generate_yakutia_instance(
-            seed=seed,
-            season_mode=season_mode,
-            num_chargers=0,
-            temp_override_c=temp_c,
-            fleet_counts=dict(fleet_counts),
-        )
-        inst.chargers = {
-            f"CH_{nid}": _make_swap_charger(inst, nid) for nid in station_node_ids
-        }
+    for season_mode, temp_c, weight, template_inst in templates:
+        chargers: dict[str, Charger] = {}
+        for nid in station_node_ids:
+            node = template_inst.nodes.get(nid) or base_inst.nodes.get(nid)
+            if node is not None:
+                chargers[f"CH_{nid}"] = _make_swap_charger_from_node(node, nid)
+
+        inst = dataclasses.replace(template_inst, chargers=chargers)
         geo = GeoCache(inst)
         res = ALNSSolver(
             seed=seed,
             iterations=iterations,
-            allow_chargers=bool(station_node_ids),
+            allow_chargers=bool(chargers),
         ).solve(inst, geo=geo)
         m = res.metrics
         weighted_net += weight * m.net_benefit_rub
@@ -162,6 +270,23 @@ def _evaluate_station_set(
     }
 
 
+def _evaluate_station_set(
+    station_node_ids: Sequence[str],
+    seed: int,
+    iterations: int,
+    fleet_counts: dict[UAVClass, int],
+) -> dict[str, Any]:
+    """Evaluate a set of charger locations across offseason (-10C) and winter (-20C)."""
+    templates, base_inst, _ = _build_elrp_season_templates(seed=seed, fleet_counts=fleet_counts)
+    return _evaluate_station_set_from_templates(
+        station_node_ids=station_node_ids,
+        base_inst=base_inst,
+        templates=templates,
+        seed=seed,
+        iterations=iterations,
+    )
+
+
 def optimize_charger_placement(
     seed: int = 42,
     max_stations: int = 4,
@@ -169,16 +294,28 @@ def optimize_charger_placement(
     search_iterations: int = 45,
     verify_iterations: int = 120,
     fleet_counts: dict[UAVClass, int] | None = None,
+    csv_path: str | Path | None = None,
+    csv_text: str | None = None,
+    week: int | str | None = None,
+    depots_mode: str = "pilot_2_depots",
+    max_chunk_kg: float = 20.0,
+    max_radius_km: float = 220.0,
+    max_settlements: int = 60,
 ) -> dict[str, Any]:
-    """Run Greedy Forward Selection ELRP over real LTE-enabled Sakha settlements."""
+    """Run Greedy Forward Selection ELRP over LTE-enabled settlements (synthetic or team CSV)."""
     if fleet_counts is None:
         fleet_counts = {"S": 6, "M": 6, "L": 0}
 
-    base_inst = generate_yakutia_instance(
+    templates, base_inst, source_info = _build_elrp_season_templates(
         seed=seed,
-        season_mode="offseason_ice_drift",
-        num_chargers=0,
-        fleet_counts=dict(fleet_counts),
+        fleet_counts=fleet_counts,
+        csv_path=csv_path,
+        csv_text=csv_text,
+        week=week,
+        depots_mode=depots_mode,
+        max_chunk_kg=max_chunk_kg,
+        max_radius_km=max_radius_km,
+        max_settlements=max_settlements,
     )
     ranked_candidates = score_candidate_sites(base_inst)
     pool = ranked_candidates[:top_m]
@@ -187,7 +324,9 @@ def optimize_charger_placement(
     selected_ids: list[str] = []
     history: list[dict[str, Any]] = []
 
-    eval0 = _evaluate_station_set([], seed=seed, iterations=verify_iterations, fleet_counts=fleet_counts)
+    eval0 = _evaluate_station_set_from_templates(
+        [], base_inst=base_inst, templates=templates, seed=seed, iterations=verify_iterations
+    )
     history.append(
         {
             "k": 0,
@@ -220,11 +359,12 @@ def optimize_charger_placement(
         best_nid: str | None = None
         best_search_val = -math.inf
         for cand_nid in remaining:
-            ev = _evaluate_station_set(
+            ev = _evaluate_station_set_from_templates(
                 selected_ids + [cand_nid],
+                base_inst=base_inst,
+                templates=templates,
                 seed=seed,
                 iterations=search_iterations,
-                fleet_counts=fleet_counts,
             )
             if ev["weighted_net_benefit_rub"] > best_search_val:
                 best_search_val = ev["weighted_net_benefit_rub"]
@@ -232,13 +372,21 @@ def optimize_charger_placement(
 
         assert best_nid is not None
         cand_set = selected_ids + [best_nid]
-        verified = _evaluate_station_set(
-            cand_set, seed=seed, iterations=verify_iterations, fleet_counts=fleet_counts
+        verified = _evaluate_station_set_from_templates(
+            cand_set,
+            base_inst=base_inst,
+            templates=templates,
+            seed=seed,
+            iterations=verify_iterations,
         )
         # Multi-seed stability check if ALNS stochastic variance slipped below previous step
         if verified["weighted_net_benefit_rub"] < prev_net:
-            alt_verified = _evaluate_station_set(
-                cand_set, seed=seed + 1, iterations=verify_iterations, fleet_counts=fleet_counts
+            alt_verified = _evaluate_station_set_from_templates(
+                cand_set,
+                base_inst=base_inst,
+                templates=templates,
+                seed=seed + 1,
+                iterations=verify_iterations,
             )
             if alt_verified["weighted_net_benefit_rub"] > verified["weighted_net_benefit_rub"]:
                 verified = alt_verified
@@ -294,12 +442,24 @@ def optimize_charger_placement(
     ]
     if viable:
         best_step = max(viable, key=lambda h: (h["weighted_net_benefit_rub"], h["k"]))
-    else:
+    elif len(history) > 1:
         best_step = max(history[1:], key=lambda h: h["weighted_net_benefit_rub"])
+    else:
+        best_step = history[0]
 
     return {
         "seed": seed,
+        "data_source": source_info,
         "fleet_counts": fleet_counts,
+        "depots": [
+            {
+                "node_id": d.node_id,
+                "name": d.name,
+                "lat": round(d.lat, 6),
+                "lon": round(d.lon, 6),
+            }
+            for d in base_inst.depots.values()
+        ],
         "candidate_pool": pool,
         "selection_history": history,
         "recommended_k": best_step["k"],
@@ -317,11 +477,12 @@ def optimize_charger_placement(
     }
 
 
-def _save_elrp_outputs(payload: dict[str, Any]) -> None:
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    CHARTS_DIR.mkdir(parents=True, exist_ok=True)
+def _save_elrp_outputs(payload: dict[str, Any], out_dir: Path = REPORTS_DIR) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    charts_dir = out_dir / "charts"
+    charts_dir.mkdir(parents=True, exist_ok=True)
 
-    (REPORTS_DIR / "charger_placement_results.json").write_text(
+    (out_dir / "charger_placement_results.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
@@ -345,6 +506,13 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
         ]
     )
 
+    data_src = payload.get("data_source", {"type": "synthetic_builtin"})
+    src_label = (
+        f"командного CSV (`{data_src.get('csv_path') or 'inline'}`, недели={data_src.get('weeks_used')})"
+        if data_src.get("type") == "team_csv"
+        else "встроенного пилотного датасета Якутии (38 сёл)"
+    )
+
     rec_lines = [
         f"- **#{s['rank']} {s['name']}** (`{s['node_id']}`, {s['district']}, `{s['lat']}, {s['lon']}`)"
         for s in payload["recommended_stations"]
@@ -352,6 +520,8 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
     md = "\n".join(
         [
             "# ELRP Optimal Swap-Charger Placement (Sakha / Yakutia 2027 Pilot)",
+            "",
+            f"Источник данных: {src_label}.",
             "",
             "Алгоритм самостоятельно отобрал LTE-посёлки с максимальным изолированным спросом вокруг них и методом Greedy Forward Selection + ALNS (взвешенно по `offseason -10°C [0.65]` и `winter -20°C [0.35]`) выбрал оптимальные точки установки swap-станций.",
             "",
@@ -374,11 +544,13 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
                         "dist_nearest_depot_km",
                     ]
                 ]
-            ),
+            )
+            if not df_pool.empty
+            else "_Нет кандидатов_",
             "",
         ]
     )
-    (REPORTS_DIR / "charger_placement_summary.md").write_text(md, encoding="utf-8")
+    (out_dir / "charger_placement_summary.md").write_text(md, encoding="utf-8")
 
     # Charts (PNG + HTML)
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.0))
@@ -403,9 +575,14 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
     ax_r.set_ylim(0, 70)
 
     # Spatial candidate vs selected plot
-    inst = generate_yakutia_instance(seed=payload["seed"], num_chargers=0)
-    dep_lons = [d.lon for d in inst.depots.values()]
-    dep_lats = [d.lat for d in inst.depots.values()]
+    depots_meta = payload.get("depots")
+    if not depots_meta:
+        inst = generate_yakutia_instance(seed=payload["seed"], num_chargers=0)
+        depots_meta = [
+            {"name": d.name, "lat": d.lat, "lon": d.lon} for d in inst.depots.values()
+        ]
+    dep_lons = [d["lon"] for d in depots_meta]
+    dep_lats = [d["lat"] for d in depots_meta]
     c_lons = [c["lon"] for c in payload["candidate_pool"]]
     c_lats = [c["lat"] for c in payload["candidate_pool"]]
     c_sizes = [max(40, c["isolated_demand_kg_90km"] * 1.4) for c in payload["candidate_pool"]]
@@ -415,8 +592,8 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
     for s in payload["recommended_stations"]:
         axes[1].scatter([s["lon"]], [s["lat"]], s=240, marker="*", color="#e11d48", zorder=6)
         axes[1].annotate(f"#{s['rank']} {s['name']}", (s["lon"], s["lat"]), textcoords="offset points", xytext=(6, 5), fontsize=8.5, fontweight="bold", color="#9f1239")
-    for d in inst.depots.values():
-        axes[1].annotate(d.name.split()[0], (d.lon, d.lat), textcoords="offset points", xytext=(6, -10), fontsize=8.5, color="#1e40af")
+    for d in depots_meta:
+        axes[1].annotate(str(d["name"]).split()[0], (d["lon"], d["lat"]), textcoords="offset points", xytext=(6, -10), fontsize=8.5, color="#1e40af")
     axes[1].set_xlabel("Longitude")
     axes[1].set_ylabel("Latitude")
     axes[1].set_title(f"ELRP Selected Optimal Hubs (K* = {payload['recommended_k']})")
@@ -424,7 +601,7 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
     axes[1].legend(loc="lower right", fontsize=8)
 
     fig.tight_layout()
-    fig.savefig(CHARTS_DIR / "06_elrp_charger_placement.png", dpi=160)
+    fig.savefig(charts_dir / "06_elrp_charger_placement.png", dpi=160)
     plt.close(fig)
 
     pfig = make_subplots(rows=1, cols=2, subplot_titles=("ELRP Net Benefit by K", "Selected Optimal Chargers"))
@@ -432,13 +609,41 @@ def _save_elrp_outputs(payload: dict[str, Any]) -> None:
     pfig.add_trace(go.Scatter(x=c_lons, y=c_lats, mode="markers", marker=dict(size=10, color="#94a3b8"), text=[c["name"] for c in payload["candidate_pool"]], name="Candidates"), row=1, col=2)
     pfig.add_trace(go.Scatter(x=[s["lon"] for s in payload["recommended_stations"]], y=[s["lat"] for s in payload["recommended_stations"]], mode="markers+text", marker=dict(size=16, symbol="star", color="#e11d48"), text=[f"#{s['rank']} {s['name']}" for s in payload["recommended_stations"]], textposition="top right", name="ELRP Selected"), row=1, col=2)
     pfig.update_layout(title="ELRP Automatic Charger Placement (Sakha 2027)", height=440)
-    pfig.write_html(str(CHARTS_DIR / "06_elrp_charger_placement.html"), include_plotlyjs="cdn")
+    pfig.write_html(str(charts_dir / "06_elrp_charger_placement.html"), include_plotlyjs="cdn")
 
 
 def main() -> None:
-    payload = optimize_charger_placement(seed=42, max_stations=4, top_m=10)
-    _save_elrp_outputs(payload)
-    print(f"\n=== ELRP RECOMMENDED STATIONS (K* = {payload['recommended_k']}) ===")
+    parser = argparse.ArgumentParser(
+        description="Run ELRP optimal swap-charger placement on synthetic or team weekly CSV data"
+    )
+    parser.add_argument("--csv", default=None, help="Path to weekly kg CSV dataset")
+    parser.add_argument("--week", default=None, help="Optional week filter in CSV")
+    parser.add_argument("--max-stations", type=int, default=4)
+    parser.add_argument("--top-m", type=int, default=10)
+    parser.add_argument("--search-iters", type=int, default=45)
+    parser.add_argument("--verify-iters", type=int, default=120)
+    parser.add_argument("--depots", choices=["pilot_2_depots", "yakutsk_only"], default="pilot_2_depots")
+    parser.add_argument("--fleet", choices=["pilot_sm", "full_sml"], default="pilot_sm")
+    parser.add_argument("--out-dir", default=str(REPORTS_DIR))
+    args = parser.parse_args()
+
+    fleet_counts: dict[UAVClass, int] = (
+        {"S": 6, "M": 6, "L": 3} if args.fleet == "full_sml" else {"S": 6, "M": 6, "L": 0}
+    )
+    payload = optimize_charger_placement(
+        seed=42,
+        max_stations=args.max_stations,
+        top_m=args.top_m,
+        search_iterations=args.search_iters,
+        verify_iterations=args.verify_iters,
+        fleet_counts=fleet_counts,
+        csv_path=args.csv,
+        week=args.week,
+        depots_mode=args.depots,
+    )
+    _save_elrp_outputs(payload, out_dir=Path(args.out_dir))
+    print(f"\n=== DATA SOURCE: {payload['data_source']} ===")
+    print(f"=== ELRP RECOMMENDED STATIONS (K* = {payload['recommended_k']}) ===")
     for s in payload["recommended_stations"]:
         print(f"  #{s['rank']} {s['name']} ({s['node_id']}, {s['district']})")
     print("\n=== STEP-BY-STEP SELECTION & PAYBACK ===")
