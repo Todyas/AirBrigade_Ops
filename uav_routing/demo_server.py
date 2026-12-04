@@ -47,6 +47,16 @@ def _sanitize_json(obj: Any) -> Any:
     return obj
 
 
+def _safe_int(val: Any, default: int) -> int:
+    """Parse integer values defensively, falling back to `default` on None/empty/non-numeric."""
+    if val is None or val == "":
+        return default
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default
+
+
 def _load_elrp_ranks(elrp_path: Path = ELRP_JSON_PATH) -> dict[str, int]:
     if not elrp_path.exists():
         return {}
@@ -175,11 +185,11 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     season_mode = str(payload.get("season_mode") or "offseason_ice_drift")
     temp_raw = payload.get("temp_c")
     temp_c = float(temp_raw) if temp_raw is not None and str(temp_raw) != "" else None
-    num_chargers = int(payload.get("num_chargers", 3))
+    num_chargers = _safe_int(payload.get("num_chargers", 3), 3)
     fleet_mode = str(payload.get("fleet_mode") or "pilot_sm")
     depots_mode = str(payload.get("depots_mode") or "pilot_2_depots")
     era_mode = str(payload.get("era_mode") or "all_active")
-    iterations = max(20, min(200, int(payload.get("iterations", 80))))
+    iterations = max(20, min(200, _safe_int(payload.get("iterations", 80), 80)))
 
     fleet_counts: dict[UAVClass, int] = (
         {"S": 6, "M": 6, "L": 3} if fleet_mode == "full_sml" else {"S": 6, "M": 6, "L": 0}
@@ -281,10 +291,10 @@ def run_elrp_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     fleet_mode = str(payload.get("fleet_mode") or "pilot_sm")
     depots_mode = str(payload.get("depots_mode") or "pilot_2_depots")
     week = payload.get("week") or None
-    max_stations = max(1, min(4, int(payload.get("max_stations", 3))))
-    top_m = max(3, min(10, int(payload.get("top_m", 6))))
-    search_iterations = max(15, min(60, int(payload.get("search_iterations", 25))))
-    verify_iterations = max(30, min(120, int(payload.get("verify_iterations", 50))))
+    max_stations = max(1, min(4, _safe_int(payload.get("max_stations", 3), 3)))
+    top_m = max(3, min(10, _safe_int(payload.get("top_m", 6), 6)))
+    search_iterations = max(15, min(60, _safe_int(payload.get("search_iterations", 25), 25)))
+    verify_iterations = max(30, min(120, _safe_int(payload.get("verify_iterations", 50), 50)))
 
     fleet_counts: dict[UAVClass, int] = (
         {"S": 6, "M": 6, "L": 3} if fleet_mode == "full_sml" else {"S": 6, "M": 6, "L": 0}
@@ -467,7 +477,7 @@ def _render_demo_html() -> str:
 
     <div class="group">
       <label class="title">1. Источник данных (кг / неделя)</label>
-      <select id="srcSelect">
+      <select id="srcSelect" autocomplete="off">
         <option value="builtin_pilot">Ядро пилота (38 сёл, S+M/L, seed=42)</option>
         <option value="sample_team_csv">CSV команды (недели 16 / 28 / 45)</option>
         <option value="uploaded_csv">Загруженный CSV файл</option>
@@ -492,7 +502,7 @@ def _render_demo_html() -> str:
 
     <div class="group">
       <label class="title">3. Инфраструктура, флот и ЭРА-ГЛОНАСС</label>
-      <select id="chargerSelect">
+      <select id="chargerSelect" autocomplete="off">
         <option value="3">3 оптимальные ELRP-станции (Тюнгюлю, Майя, Кердём)</option>
         <option value="0">0 станций (Baseline без зарядок)</option>
         <option value="5">5 станций (расширенная сеть)</option>
@@ -1037,16 +1047,28 @@ async function runSolve() {
   btn.textContent = 'Считаю ALNS...';
   setStatus('Выполняется расчёт маршрутов...');
   try {
-    const src = document.getElementById('srcSelect').value;
-    const chVal = document.getElementById('chargerSelect').value;
+    const srcSel = document.getElementById('srcSelect');
+    const chSel = document.getElementById('chargerSelect');
+    if (srcSel.value === 'uploaded_csv' && !UPLOADED_CSV_TEXT) {
+      srcSel.value = 'builtin_pilot';
+    }
+    const src = srcSel.value;
+    let chVal = chSel.value;
     const useCustom = chVal === 'elrp_live' && CUSTOM_ELRP_STATIONS && CUSTOM_ELRP_STATIONS.length > 0;
+    if (chVal === 'elrp_live' && !useCustom) {
+      chSel.value = '3';
+      document.getElementById('optElrpLive').style.display = 'none';
+      chVal = '3';
+    }
+    const parsedChargers = parseInt(chVal, 10);
+    const numChargers = useCustom ? CUSTOM_ELRP_STATIONS.length : (Number.isFinite(parsedChargers) ? parsedChargers : 3);
     const payload = {
       source: src,
       week: document.getElementById('weekSelect').value || null,
       csv_text: src === 'uploaded_csv' ? UPLOADED_CSV_TEXT : null,
       season_mode: document.getElementById('seasonSelect').value,
       temp_c: parseFloat(document.getElementById('tempSlider').value),
-      num_chargers: useCustom ? CUSTOM_ELRP_STATIONS.length : parseInt(chVal, 10),
+      num_chargers: numChargers,
       custom_stations: useCustom ? CUSTOM_ELRP_STATIONS : null,
       fleet_mode: document.getElementById('fleetSelect').value,
       depots_mode: document.getElementById('depotsSelect').value,
@@ -1206,6 +1228,15 @@ document.getElementById('chartSelect').addEventListener('change', e => {
 });
 
 (async function init() {
+  const srcSel = document.getElementById('srcSelect');
+  const chSel = document.getElementById('chargerSelect');
+  if (chSel.value === 'elrp_live' && !CUSTOM_ELRP_STATIONS) {
+    chSel.value = '3';
+    document.getElementById('optElrpLive').style.display = 'none';
+  }
+  if (srcSel.value === 'uploaded_csv' && !UPLOADED_CSV_TEXT) {
+    srcSel.value = 'builtin_pilot';
+  }
   updateMapModeUi();
   const meta = await (await fetch('/api/meta')).json();
   const wSel = document.getElementById('weekSelect');

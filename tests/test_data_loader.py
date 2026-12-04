@@ -108,6 +108,17 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
     )
     assert blocked_res["kpis"]["served_orders"] < ok_res["kpis"]["served_orders"]
 
+    # 2b. Defensive handling when browser sends None for numeric fields (e.g. select restore)
+    null_res = solve_demo_request(
+        {
+            "source": "builtin_pilot",
+            "num_chargers": None,
+            "iterations": None,
+        }
+    )
+    assert null_res["kpis"]["total_routes"] >= 1
+    assert json.dumps(null_res, ensure_ascii=False, allow_nan=False)
+
     # 3. Live HTTP server loopback GET / & GET /api/meta & POST /api/solve
     server = start_demo_server(host="127.0.0.1", port=0)
     port = server.server_address[1]
