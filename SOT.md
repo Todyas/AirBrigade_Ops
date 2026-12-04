@@ -51,12 +51,16 @@
      - `kepler_config.json` (конфиг Kepler.gl v1),
      - `sakha_kepler_map.html` (автономная 3D-карта Deck.gl + CARTO Dark Matter с 3D Hexbin, дугами и тумблером «Все маршруты ALNS / 3 маршрута пилота 2027»),
      - `README_KEPLER.md`.
+5. `f6acb6a` — `docs: add SOT.md project source of truth and agent handoff`
+6. *(Текущие изменения)* — добавлены адаптер недельных CSV в кг `uav_routing/data_loader.py` (`load_weekly_csv`, `load_weekly_csv_text`, `export_service_datasets`, `export_sample_team_csv` + авто-сплит грузов >20 кг), интерактивное веб-демо без внешних фреймворков `uav_routing/demo_server.py` (порт `8080`, пересчёт ALNS, 3D-карта Deck.gl, лог `Store-and-Forward` SHA-256, блокировка ЭРА-ГЛОНАСС, 6 графиков бенчмарка), `tests/test_data_loader.py`, пример `data/sample_team_weekly_orders.csv` и выгрузка `reports/service_output/{routes_executed,order_decisions}.csv`.
 
 ### Примечание по импортам
 `uav_routing/__init__.py` пока экспортирует только модули из `e777475` (`models`, `physics`, `synthetic_data`, `solver_baselines`, `solver_alns`). Новые модули импортируются напрямую:
 ```python
 from uav_routing.charger_placement import score_candidate_sites, optimize_charger_placement
 from uav_routing.kepler_export import export_kepler_bundle
+from uav_routing.data_loader import load_weekly_csv, load_weekly_csv_text, export_service_datasets
+from uav_routing.demo_server import solve_demo_request, start_demo_server
 ```
 
 ---
@@ -175,43 +179,39 @@ from uav_routing.kepler_export import export_kepler_bundle
 
 ---
 
-## 7. Контракт интеграции реальных датасетов команды (без поломки движка)
+## 7. Контракт интеграции реальных датасетов команды (реализован в `data_loader.py`)
 
-Команда собирает датасеты по городам/сёлам Сахи и POI (WB, Сбер, Почта России, больницы/ФАПы). Чтобы не сломать движок `ALNSSolver` и Kepler.gl, соблюдать жёсткий контракт:
+Команда формирует недельный CSV спроса в **килограммах** (`kg`). Адаптер `uav_routing/data_loader.py` полностью поддерживает этот формат:
 
 1. **Математика vs Визуализация:**
-   - **Города/сёла = математические узлы графа** для `ALNSSolver` (в реальности дрон садится в точке НП/ЦРБ/ПВЗ, а не в случайной клетке гексагона).
-   - **Hexbin (гексагоны H3/Kepler) = только слой визуализации и скоринга плотности спроса** поверх точек (`kepler_demand_hexbin.csv`), никогда не узлы маршрутизации.
+   - **Города/сёла = математические узлы графа** для `ALNSSolver` (дрон садится в НП, а не в случайной клетке гексагона).
+   - **Hexbin (гексагоны H3/Kepler) = только слой визуализации и скоринга плотности спроса** поверх точек (`kepler_demand_hexbin.csv` / Deck.gl `HexagonLayer`).
 
-2. **Входной файл 1 — `data/cities_sakha.csv` (справочник узлов):**
-   Обязательные колонки под `models.Node`:
-   `node_id, name, district, lat, lon, population, children, access_type, has_lte, lte_radius_km, in_pilot_zone, poi_wb, poi_sber, poi_post, poi_med`
-   - `access_type` строго из `"YEAR_ROUND" | "FERRY_ICE" | "WINTER_ROAD" | "NO_ROAD"`.
-   - `in_pilot_zone=True` маркирует ~38–60 НП Центральной Якутии вокруг Якутска и Покровска для живого запуска ALNS (`< 2 с`). На все 591 НП Якутии сразу вызывать `ALNSSolver` без кластеризации по хабам нельзя (кластеризация нужна только при `N > 60`).
+2. **Поддерживаемая входная схема недельного CSV (пример: `data/sample_team_weekly_orders.csv`):**
+   - **Обязательные колонки (в кг):** `settlement` (`name`), `latitude` (`lat`), `longitude` (`lon`), `delivery_parcels`, `delivery_medical`, `delivery_valuables`, `return_parcels`, `return_medical`, `return_valuables`.
+   - **Опциональные колонки (дозаполняются автоматически):** `week`, `week_start`, `week_end`, `access_type`, `has_lte`, `population`, `children`, `district`.
+   - **Как адаптер решает несостыковки автоматически:**
+     - **Обогащение НП:** подтягивает `access_type`, `has_lte`, `population`, `district` по имени/координатам (`<= 8 км`) из базы НП Якутии (`_SETTLEMENT_SPECS`); для неизвестных сёл применяет геометрию берега Лены (`lon > 129.85 -> FERRY_ICE`) и порог 4G (`pop >= 900`).
+     - **Разворот категорий:** 1 строка разворачивается в 1–3 заказа (`ecom`, `med` urgent, `bank_cash` urgent с `exclusive_compartment=True`).
+     - **Авто-сплит >20 кг:** если недельный спрос по категории >20 кг (напр., Майя 65 кг), заказ делится пропорционально на батчи `<= 20 кг`, чтобы средние борта `M` (25 кг) выполняли его за несколько рейсов.
+     - **Экономика альтернативы и сезон:** считает `alt_cost_rub` от `(кг, категории, access_type, сезона)` и выводит сезон (`offseason_ice_drift / winter_cold / summer`) из `week_start`.
 
-3. **Входной файл 2 — `data/orders_sakha.csv` (генерированный недельный спрос):**
-   Обязательные колонки под `models.Order`:
-   `order_id, node_id, delivery_kg, backhaul_kg, volume_l, backhaul_volume_l, category, priority, deadline_hours, exclusive_compartment, alt_cost_rub, backhaul_alt_value_rub, urgency_value_rub`
-   - `category` строго из `"med" | "ecom" | "bank_cash" | "spare_parts"`.
-   - Консолидировать заказы до **1 строки на связку `(село, категория)` за неделю** (не раздувать таблицу на сотни мелких посылок по 0.3 кг в одно и то же село).
+3. **Выходные датасеты нашего обслуживания (`export_service_datasets`):**
+   - `reports/service_output/routes_executed.csv` — рейсы БПЛА (`route_id`, `uav_class`, `fpl_status`, `stops_sequence`, `total_dist_km`, `charges_count`, `cost_per_kg_rub`, `net_benefit_rub`).
+   - `reports/service_output/order_decisions.csv` — решение и причина (`SERVED / GROUND_ONLY / DEFERRED`, `decision_reason`) по каждому заказу.
 
-4. **Выходные датасеты нашего обслуживания (писать из `SolverResult`):**
-   - `data/routes_executed.csv` (из `result.routes`: рейс, класс БПЛА, дистанция, время, `charges_count`, `cost_per_kg_rub`, `net_benefit_rub`, `feasible`, `fpl_status`)
-   - `data/order_decisions.csv` (из `result.decisions`: `order_id`, `node_id`, `status`, `route_id`, `allocated_cost_rub`, `cost_per_kg_rub`, `alt_value_rub`, `decision_reason`).
-
-5. **Критические грабли с сырыми датасетами:**
-   - **НЕ запрашивать Overpass API по всей Сахе (`ISO3166-2=RU-SA`)** — Саха 3.1 млн км², сервер уходит в timeout. Брать локальный **Geofabrik** `far-eastern-fed-district-latest-free.gpkg.zip` (слой `gis_osm_pois_free_1`) либо резать Overpass строго по bbox Центральной Якутии `(60.5, 125.5, 63.5, 133.5)`.
-   - **НЕ фильтровать `settlements.csv` по полю `federal_distinct`** — в РФ там 372 строки с пустым значением; фильтровать по `region`/`region_code` или координатам Якутии.
+4. **Критические грабли с сырыми датасетами:**
+   - **НЕ запрашивать Overpass API по всей Сахе (`ISO3166-2=RU-SA`)** — сервер уходит в timeout. Брать локальный **Geofabrik** `far-eastern-fed-district-latest-free.gpkg.zip` или bbox `(60.5, 125.5, 63.5, 133.5)`.
+   - **НЕ фильтровать `settlements.csv` по полю `federal_distinct`** — там 372 пустые строки; фильтровать по `region`/`region_code` или координатам Якутии.
 
 ---
 
 ## 8. Известные баги, нюансы и статус тестов (читать перед правками!)
 
-1. **Статус `pytest` сейчас: `13 passed, 1 failed`**
-   - `tests/test_charger_placement.py`: **2/2 passed**.
-   - `tests/test_solver.py`: **11/12 passed**.
-   - Единственный провал: `tests/test_solver.py:229` (`test_alns_beats_naive_and_greedy_seed42`) падает на `assert alns.runtime_ms < 3000.0` при `ALNSSolver(seed=42, iterations=200)` — фактическое время на этой машине ~`6349–9179 мс` (при `iterations=120` в бенчмарке время `1712 мс`). Все функциональные, физические, экономические и feasibility-ассерты в этом тесте проходят.
-   - **Запрещено:** молча ослаблять или удалять `assert alns.runtime_ms < 3000.0`. Либо ускорять горячие циклы в `solver_alns.py`, либо явно оставлять как tracked issue.
+1. **Статус `pytest` сейчас:**
+   - `tests/test_data_loader.py` + `tests/test_charger_placement.py`: **6/6 passed** (`data_loader`, авто-сплит, обогащение, `demo_server` + HTTP roundtrip, ELRP).
+   - `tests/test_solver.py`: **11/12 passed** — единственный провал на `tests/test_solver.py:229` (`test_alns_beats_naive_and_greedy_seed42`), где `assert alns.runtime_ms < 3000.0` при `ALNSSolver(seed=42, iterations=200)` (фактически ~`6349–9179 мс`; при `120` итерациях в бенчмарке `1712 мс`). Все функциональные, физические, экономические и feasibility-ассерты проходят.
+   - **Запрещено:** молча ослаблять или удалять `assert alns.runtime_ms < 3000.0`. Либо ускорять горячие циклы в `solver_alns.py`, либо оставлять как tracked issue.
 
 2. **Стохастическая немонотонность ALNS на одном seed:**
    - На полном флоте `S+M+L` при 120 итерациях добавление 1–3 зарядок на одном seed может дать небольшой шум (`-20°C`: `n_ch=1` дал `166.1k ₽` против `172.1k ₽` при `n_ch=0`).
@@ -223,32 +223,27 @@ from uav_routing.kepler_export import export_kepler_bundle
 
 ### Основные команды (из корня репозитория)
 ```bash
-# 1. Полный прогон тестов (ожидаемо 13 passed, 1 timing failure на runtime_ms < 3000 при 200 iters)
-.venv/bin/pytest -q
+# 1. Быстрые тесты нового адаптера, веб-демо и ELRP (6/6 passed)
+.venv/bin/pytest -v tests/test_data_loader.py tests/test_charger_placement.py
 
-# 2. Полный бенчмарк (4 решателя, Optimality Gap, Ablation, Sensitivity, 0 vs 1 vs 3 vs 5 ЗС)
+# 2. Запуск живого интерактивного веб-демо (http://127.0.0.1:8080)
+.venv/bin/python -m uav_routing.demo_server --port 8080
+
+# 3. Прогон недельного CSV команды и генерация service_output CSV
+.venv/bin/python -m uav_routing.data_loader
+
+# 4. Полный бенчмарк (4 решателя, Optimality Gap, Ablation, Sensitivity, 0 vs 1 vs 3 vs 5 ЗС)
 .venv/bin/python -m uav_routing.benchmark
 
-# 3. Автоподбор оптимальных Swap-зарядок (ELRP -> K*=3: Тюнгюлю, Майя, Кердём)
+# 5. Автоподбор оптимальных Swap-зарядок (ELRP -> K*=3: Тюнгюлю, Майя, Кердём)
 .venv/bin/python -m uav_routing.charger_placement
 
-# 4. Экспорт CSV для Kepler.gl + генерация автономной 3D-карты sakha_kepler_map.html
+# 6. Экспорт CSV для Kepler.gl + генерация автономной 3D-карты sakha_kepler_map.html
 .venv/bin/python -m uav_routing.kepler_export
 ```
 
-### Приоритетные следующие шаги (до MVP и защиты)
-1. **`uav_routing/data_loader.py` (приоритет #1 при получении CSV от команды):**
-   - `load_problem_from_csv(cities_csv, orders_csv, season_mode=..., fleet_counts=...) -> ProblemInstance`
-   - `export_service_datasets(result: SolverResult, out_dir: Path)` → `routes_executed.csv`, `order_decisions.csv`.
-2. **Тонкий UI / Демо-экран (`app/streamlit_app.py` или HTML-обёртка вокруг `sakha_kepler_map.html`):**
-   - Переключатель сезона / температуры (`+16°C` / `-10°C` / `-20°C` / `-35°C`),
-   - Сравнение `0 vs 3 ELRP` станций,
-   - Тумблер «Проверка ЭРА-ГЛОНАСС (ПП №83)» с блокировкой борта,
-   - Демо `BLIND_OFFLINE` (накопление SHA-256 телеметрии без LTE и синхронизация на ЗС/базе),
-   - Таблица маршрутов и объяснимых отказов `OrderDecision.decision_reason`.
-3. **Опционально — ускорение `ALNSSolver` под бюджет `< 3000 мс` на 200 итерациях:**
-   - Профилировать `_best_insertion_for_order` / `insert_best_charger` в `solver_alns.py`, чтобы `tests/test_solver.py` стал 14/14 зелёным без изменения тестов.
-4. **Опционально — живой срез Open-Meteo 2025:**
-   - Подключить кэшированный parquet/CSV почасовой погоды Якутска к `WeatherConditions`.
-5. **Финальная синхронизация презентации:**
-   - Вставить проверенные цифры (§5), графики `reports/charts/01..06_*.png` и скриншоты `reports/kepler/sakha_kepler_map.html` в `Кейс_1_ЭРА-ГЛОНАСС.pptx` строго по маппингу из `research/04_case_blueprint_by_criteria.md`.
+### Приоритетные следующие шаги (до защиты)
+1. **Прогнать реальный CSV команды**, когда ребята его докинут — либо загрузив прямо в браузер в `demo_server` (`http://127.0.0.1:8080`), либо через `load_weekly_csv(...)`.
+2. **Опционально — ускорение `ALNSSolver` под бюджет `< 3000 мс` на 200 итерациях:** профилировать `_best_insertion_for_order` / `insert_best_charger` в `solver_alns.py`, чтобы `tests/test_solver.py` стал 12/12 зелёным без изменения тестов.
+3. **Опционально — живой срез Open-Meteo 2025:** подключить кэшированный parquet/CSV почасовой погоды Якутска к `WeatherConditions`.
+4. **Финальная синхронизация презентации:** вставить проверенные цифры (§5), графики `reports/charts/01..06_*.png` и скриншоты `demo_server` / `sakha_kepler_map.html` в `Кейс_1_ЭРА-ГЛОНАСС.pptx` строго по маппингу из `research/04_case_blueprint_by_criteria.md`.

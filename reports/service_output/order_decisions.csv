@@ -1,0 +1,94 @@
+order_id,node_id,weight_kg,backhaul_kg,status,route_id,allocated_cost_rub,cost_per_kg_rub,alt_value_rub,decision_reason
+ORD_001_P1,NIZHNY_BESTYAKH,12.23,2.85,SERVED,R01_M,4435.66,294.14,41742.74,"Combined into ring R01_M (M, 2 orders) without recharge; cost 294 rub/kg vs alt 2768 rub/kg"
+ORD_002_P2,NIZHNY_BESTYAKH,12.23,2.85,SERVED,R01_M,4435.66,294.14,41742.74,"Combined into ring R01_M (M, 2 orders) without recharge; cost 294 rub/kg vs alt 2768 rub/kg"
+ORD_003,NIZHNY_BESTYAKH,6.6,2.71,SERVED,R04_M,6778.42,728.08,29998.48,"Combined into ring R04_M (M, 3 orders) without recharge; cost 728 rub/kg vs alt 3222 rub/kg"
+ORD_004,NIZHNY_BESTYAKH,6.34,2.55,SERVED,R05_M,9300.09,1046.13,36138.0,"Combined into ring R05_M (M, 2 orders) without recharge; cost 1046 rub/kg vs alt 4065 rub/kg"
+ORD_005,KERDEM,9.27,2.44,SERVED,R07_M,4995.15,426.57,32577.72,"Combined into ring R07_M (M, 2 orders) without recharge; cost 427 rub/kg vs alt 2782 rub/kg"
+ORD_006,KERDEM,2.43,0.74,SERVED,R03_M,1531.79,483.22,13792.12,"Combined into ring R03_M (M, 5 orders) without recharge; cost 483 rub/kg vs alt 4351 rub/kg"
+ORD_007,TIT_EBYA,6.05,1.23,SERVED,R06_M,3158.43,433.85,20713.24,"Combined into ring R06_M (M, 3 orders) without recharge; cost 434 rub/kg vs alt 2845 rub/kg"
+ORD_008,TIT_EBYA,3.01,0.99,SERVED,R06_M,1735.4,433.85,15996.12,"Combined into ring R06_M (M, 3 orders) without recharge; cost 434 rub/kg vs alt 3999 rub/kg"
+ORD_009,KYSYL_YURYUYA,4.66,1.09,SERVED,R03_M,2778.49,483.22,16389.92,"Combined into ring R03_M (M, 5 orders) without recharge; cost 483 rub/kg vs alt 2850 rub/kg"
+ORD_010,KYSYL_YURYUYA,2.32,0.9,SERVED,R03_M,1555.95,483.22,13807.2,"Combined into ring R03_M (M, 5 orders) without recharge; cost 483 rub/kg vs alt 4288 rub/kg"
+ORD_011,KACHIKATTSY,8.86,2.84,SERVED,R03_M,5653.62,483.22,32223.92,"Combined into ring R03_M (M, 5 orders) without recharge; cost 483 rub/kg vs alt 2754 rub/kg"
+ORD_012,KACHIKATTSY,2.24,0.91,SERVED,R03_M,1522.13,483.22,13596.08,"Combined into ring R03_M (M, 5 orders) without recharge; cost 483 rub/kg vs alt 4316 rub/kg"
+ORD_013_P1,MAYA,19.82,4.96,SERVED,R08_M,23919.33,965.27,68159.42,Direct flight R08_M (M); cost 965 rub/kg vs alt 2751 rub/kg
+ORD_014_P2,MAYA,19.82,4.96,SERVED,R09_M,23919.33,965.27,68159.42,Direct flight R09_M (M); cost 965 rub/kg vs alt 2751 rub/kg
+ORD_015,MAYA,11.18,3.51,SERVED,R11_M,18526.25,1261.15,44950.88,"Combined into ring R11_M (M, 3 orders) via charger CH_MAYA; cost 1261 rub/kg vs alt 3060 rub/kg"
+ORD_016,MAYA,10.65,3.35,SERVED,R05_M,14645.8,1046.13,53849.75,"Combined into ring R05_M (M, 2 orders) without recharge; cost 1046 rub/kg vs alt 3846 rub/kg"
+ORD_017,TYUNGYULYU,15.24,4.72,SERVED,R10_M,20961.19,1050.16,54651.36,"Combined into ring R10_M (M, 2 orders) without recharge; cost 1050 rub/kg vs alt 2738 rub/kg"
+ORD_018,TYUNGYULYU,5.08,1.93,SERVED,R10_M,7361.62,1050.16,23961.84,"Combined into ring R10_M (M, 2 orders) without recharge; cost 1050 rub/kg vs alt 3418 rub/kg"
+ORD_019,TYUNGYULYU,9.71,4.33,SERVED,R15_M,29335.67,2089.44,53000.05,"Combined into ring R15_M (M, 2 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 2089 rub/kg vs alt 3775 rub/kg"
+ORD_020_P1,BOROGONTSY,14.24,4.17,SERVED,R17_M,34162.3,1855.64,50302.96,"Combined into ring R17_M (M, 2 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 1856 rub/kg vs alt 2732 rub/kg"
+ORD_021_P2,BOROGONTSY,14.24,4.17,SERVED,R18_M,37028.45,2011.32,50302.96,"Combined into ring R18_M (M, 3 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 2011 rub/kg vs alt 2732 rub/kg"
+ORD_022,BOROGONTSY,8.94,3.84,SERVED,R17_M,23715.06,1855.64,39143.92,"Combined into ring R17_M (M, 2 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 1856 rub/kg vs alt 3063 rub/kg"
+ORD_023,BOROGONTSY,9.85,3.81,SERVED,R15_M,28541.69,2089.44,52150.35,"Combined into ring R15_M (M, 2 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 2089 rub/kg vs alt 3818 rub/kg"
+ORD_024_P1,CHURAPCHA,18.62,4.53,DEFERRED,,0.0,0.0,63646.97,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_025_P2,CHURAPCHA,18.62,4.53,DEFERRED,,0.0,0.0,63646.97,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_026_P3,CHURAPCHA,18.62,4.53,DEFERRED,,0.0,0.0,63646.97,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_027,CHURAPCHA,14.0,4.37,DEFERRED,,0.0,0.0,54924.56,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_028,CHURAPCHA,6.04,2.02,DEFERRED,,0.0,0.0,33667.2,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_029_P1,MOKHSOGOLLOKH,16.97,5.01,SERVED,R21_M,9370.57,426.32,10478.93,Direct flight R21_M (M); cost 426 rub/kg vs alt 477 rub/kg
+ORD_030_P2,MOKHSOGOLLOKH,16.97,5.01,SERVED,R22_M,9370.57,426.32,10478.93,Direct flight R22_M (M); cost 426 rub/kg vs alt 477 rub/kg
+ORD_031,MOKHSOGOLLOKH,10.11,3.59,SERVED,R07_M,5844.02,426.57,9564.83,"Combined into ring R07_M (M, 2 orders) without recharge; cost 427 rub/kg vs alt 698 rub/kg"
+ORD_032,BULGUNNYAKHTAKH,10.97,2.63,GROUND_ONLY,,0.0,0.0,6550.79,Rejected (GROUND_ONLY): standalone cost 1074 rub/kg > alt 482 rub/kg (YEAR_ROUND); no profitable cluster within battery/compatibility limits
+ORD_033,BULGUNNYAKHTAKH,3.61,1.59,GROUND_ONLY,,0.0,0.0,5521.38,Rejected (GROUND_ONLY): standalone cost 2808 rub/kg > alt 1062 rub/kg (YEAR_ROUND); no profitable cluster within battery/compatibility limits
+ORD_034,ULAKH_AN,7.99,1.8,SERVED,R06_M,4247.4,433.85,4728.9,"Combined into ring R06_M (M, 3 orders) without recharge; cost 434 rub/kg vs alt 483 rub/kg"
+ORD_035,ULAKH_AN,3.34,1.37,SERVED,R19_M,2340.31,496.88,5303.21,"Combined into ring R19_M (M, 3 orders) without recharge; cost 497 rub/kg vs alt 1126 rub/kg"
+ORD_036,OKTEMTSY,12.79,4.46,SERVED,R19_M,8571.21,496.88,8148.61,"Combined into ring R19_M (M, 3 orders) without recharge; cost 497 rub/kg vs alt 472 rub/kg"
+ORD_037,OKTEMTSY,4.62,1.83,SERVED,R19_M,3204.89,496.88,6123.73,"Combined into ring R19_M (M, 3 orders) without recharge; cost 497 rub/kg vs alt 949 rub/kg"
+ORD_038,TEKHTYUR,6.8,2.22,SERVED,R13_M,7972.55,883.87,4276.89,"Combined into ring R13_M (M, 4 orders) without recharge; cost 884 rub/kg vs alt 474 rub/kg"
+ORD_039,TEKHTYUR,3.25,1.35,SERVED,R13_M,4065.82,883.87,5250.05,"Combined into ring R13_M (M, 4 orders) without recharge; cost 884 rub/kg vs alt 1141 rub/kg"
+ORD_040,ELANKA,2.16,0.53,DEFERRED,,0.0,0.0,6754.0,Rejected (DEFERRED): standalone cost 10597 rub/kg > alt 2511 rub/kg (NO_ROAD); no profitable cluster within battery/compatibility limits
+ORD_041,ELANKA,1.04,0.35,DEFERRED,,0.0,0.0,5830.0,Rejected (DEFERRED): standalone cost 20507 rub/kg > alt 4194 rub/kg (NO_ROAD); no profitable cluster within battery/compatibility limits
+ORD_042,TIT_ARY,4.52,1.5,DEFERRED,,0.0,0.0,15880.0,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_043,TIT_ARY,3.47,1.2,DEFERRED,,0.0,0.0,16385.2,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_044,PAVLOVSK,15.42,5.2,SERVED,R02_M,8964.48,434.75,56175.6,"Combined into ring R02_M (M, 2 orders) without recharge; cost 435 rub/kg vs alt 2724 rub/kg"
+ORD_045,PAVLOVSK,4.9,1.81,SERVED,R02_M,2917.15,434.75,23189.28,"Combined into ring R02_M (M, 2 orders) without recharge; cost 435 rub/kg vs alt 3456 rub/kg"
+ORD_046,KHAPTAGAI,7.86,2.23,SERVED,R04_M,7346.32,728.08,28050.24,"Combined into ring R04_M (M, 3 orders) without recharge; cost 728 rub/kg vs alt 2780 rub/kg"
+ORD_047,KHAPTAGAI,2.95,1.0,SERVED,R04_M,2875.91,728.08,15843.0,"Combined into ring R04_M (M, 3 orders) without recharge; cost 728 rub/kg vs alt 4011 rub/kg"
+ORD_048,RASSOLODA,5.7,1.48,SERVED,R13_M,6346.22,883.87,20220.24,"Combined into ring R13_M (M, 4 orders) without recharge; cost 884 rub/kg vs alt 2816 rub/kg"
+ORD_049,RASSOLODA,3.35,1.12,SERVED,R13_M,3950.92,883.87,17253.56,"Combined into ring R13_M (M, 4 orders) without recharge; cost 884 rub/kg vs alt 3860 rub/kg"
+ORD_050,TABAGA_MK,8.89,1.9,SERVED,R12_M,15160.37,1405.04,30348.2,"Combined into ring R12_M (M, 4 orders) via charger CH_MAYA; cost 1405 rub/kg vs alt 2813 rub/kg"
+ORD_051,TABAGA_MK,3.06,0.94,SERVED,R12_M,5620.15,1405.04,16036.72,"Combined into ring R12_M (M, 4 orders) via charger CH_MAYA; cost 1405 rub/kg vs alt 4009 rub/kg"
+ORD_052,KHOROBUT,6.6,2.1,SERVED,R14_M,14573.22,1675.08,24124.8,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 2773 rub/kg"
+ORD_053,KHOROBUT,3.5,1.27,SERVED,R14_M,7990.14,1675.08,18001.76,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 3774 rub/kg"
+ORD_054,BYUTEYDYAKH,4.94,1.73,SERVED,R14_M,11172.8,1675.08,18538.24,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 2779 rub/kg"
+ORD_055,BYUTEYDYAKH,2.62,0.99,SERVED,R14_M,6047.05,1675.08,14865.12,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 4118 rub/kg"
+ORD_056,BALYKTAKH,9.21,1.86,SERVED,R11_M,13960.89,1261.15,31192.68,"Combined into ring R11_M (M, 3 orders) via charger CH_MAYA; cost 1261 rub/kg vs alt 2818 rub/kg"
+ORD_057,BALYKTAKH,3.86,1.58,SERVED,R11_M,6860.64,1261.15,19693.04,"Combined into ring R11_M (M, 3 orders) via charger CH_MAYA; cost 1261 rub/kg vs alt 3620 rub/kg"
+ORD_058,TOMTOR_MK,5.62,1.35,SERVED,R12_M,9793.12,1405.04,19716.8,"Combined into ring R12_M (M, 4 orders) via charger CH_MAYA; cost 1405 rub/kg vs alt 2829 rub/kg"
+ORD_059,TOMTOR_MK,2.54,1.01,SERVED,R12_M,4987.89,1405.04,14674.88,"Combined into ring R12_M (M, 4 orders) via charger CH_MAYA; cost 1405 rub/kg vs alt 4134 rub/kg"
+ORD_060,MATTA,3.89,1.04,SERVED,R14_M,8258.16,1675.08,14052.52,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 2850 rub/kg"
+ORD_061,MATTA,2.4,1.06,SERVED,R14_M,5795.79,1675.08,14373.28,"Combined into ring R14_M (M, 6 orders) via charger CH_MAYA, CH_MAYA; cost 1675 rub/kg vs alt 4154 rub/kg"
+ORD_062,SOTTINTSY,12.04,3.31,SERVED,R20_M,32893.78,2142.92,42427.28,Direct flight R20_M (M); cost 2143 rub/kg vs alt 2764 rub/kg
+ORD_063,SOTTINTSY,3.53,1.15,SERVED,R16_M,9484.41,2026.58,17838.2,"Combined into ring R16_M (M, 3 orders) via charger CH_TYUNGYULYU; cost 2027 rub/kg vs alt 3812 rub/kg"
+ORD_064,OGORODTAKH,9.16,2.24,SERVED,R16_M,23103.04,2026.58,31841.12,"Combined into ring R16_M (M, 3 orders) via charger CH_TYUNGYULYU; cost 2027 rub/kg vs alt 2793 rub/kg"
+ORD_065,OGORODTAKH,3.92,1.55,SERVED,R16_M,11085.41,2026.58,19804.4,"Combined into ring R16_M (M, 3 orders) via charger CH_TYUNGYULYU; cost 2027 rub/kg vs alt 3621 rub/kg"
+ORD_066,MAYAGAS,6.15,1.93,SERVED,R18_M,16251.49,2011.32,22464.84,"Combined into ring R18_M (M, 3 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 2011 rub/kg vs alt 2780 rub/kg"
+ORD_067,MAYAGAS,1.99,0.76,SERVED,R18_M,5531.14,2011.32,12557.88,"Combined into ring R18_M (M, 3 orders) via charger CH_TYUNGYULYU, CH_TYUNGYULYU; cost 2011 rub/kg vs alt 4567 rub/kg"
+ORD_068,TANDA,6.53,1.31,DEFERRED,,0.0,0.0,21124.96,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_069,TANDA,2.67,0.93,DEFERRED,,0.0,0.0,13600.88,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_070,OZHULUN,7.32,2.43,DEFERRED,,0.0,0.0,26901.84,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_071,OZHULUN,4.36,1.85,DEFERRED,,0.0,0.0,21706.8,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_072,DIRING,8.89,2.95,DEFERRED,,0.0,0.0,32540.6,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_073,DIRING,2.81,1.24,DEFERRED,,0.0,0.0,15938.12,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_074_P1,AMGA,17.62,3.71,DEFERRED,,0.0,0.0,59134.04,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_075_P2,AMGA,17.62,3.71,DEFERRED,,0.0,0.0,59134.04,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_076,AMGA,10.88,4.51,DEFERRED,,0.0,0.0,46168.88,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_077,ABAGA,9.85,2.67,DEFERRED,,0.0,0.0,34739.96,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_078,ABAGA,2.79,1.07,DEFERRED,,0.0,0.0,15525.16,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_079_P1,NAMTSY,18.28,4.82,GROUND_ONLY,,0.0,0.0,11076.87,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_080_P2,NAMTSY,18.28,4.82,GROUND_ONLY,,0.0,0.0,11076.87,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_081_P3,NAMTSY,18.28,4.82,GROUND_ONLY,,0.0,0.0,11076.87,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_082,NAMTSY,14.0,4.64,GROUND_ONLY,,0.0,0.0,11930.8,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_083,APPANY,12.79,2.94,GROUND_ONLY,,0.0,0.0,7591.29,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_084,APPANY,4.96,1.72,GROUND_ONLY,,0.0,0.0,6256.54,Rejected (GROUND_ONLY): standalone cost 5146 rub/kg > alt 937 rub/kg (YEAR_ROUND); no profitable cluster within battery/compatibility limits
+ORD_085,KHATYRYK,11.1,2.95,GROUND_ONLY,,0.0,0.0,6734.33,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_086,KHATYRYK,3.93,1.48,GROUND_ONLY,,0.0,0.0,5644.01,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_087_P1,BERDIGESTYAKH,18.12,4.54,GROUND_ONLY,,0.0,0.0,10894.08,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_088_P2,BERDIGESTYAKH,18.12,4.54,GROUND_ONLY,,0.0,0.0,10894.08,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_089,BERDIGESTYAKH,10.61,4.12,GROUND_ONLY,,0.0,0.0,10013.78,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_090,MAGARAS,6.81,1.43,GROUND_ONLY,,0.0,0.0,3992.31,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_091,MAGARAS,2.65,1.05,GROUND_ONLY,,0.0,0.0,4834.5,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_092,KYUERELYAKH,4.48,1.47,DEFERRED,,0.0,0.0,15707.52,Deferred: exceeds battery/payload range even with available chargers under current weather
+ORD_093,KYUERELYAKH,3.37,1.05,DEFERRED,,0.0,0.0,15802.8,Deferred: exceeds battery/payload range even with available chargers under current weather
