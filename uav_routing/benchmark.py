@@ -215,14 +215,16 @@ def run_sensitivity_analysis(seed: int = 42) -> dict[str, list[dict[str, Any]]]:
             }
         )
 
-    charger_counts = [1, 3, 5]
+    charger_counts = [0, 1, 3, 5]
     charger_rows: list[dict[str, Any]] = []
     for n_ch in charger_counts:
         inst = generate_yakutia_instance(
             seed=seed, season_mode="winter_cold", num_chargers=n_ch, temp_override_c=-20.0
         )
         geo = GeoCache(inst)
-        m = ALNSSolver(seed=seed, iterations=120).solve(inst, geo=geo).metrics
+        m = ALNSSolver(
+            seed=seed, iterations=120, allow_chargers=(n_ch > 0)
+        ).solve(inst, geo=geo).metrics
         charger_rows.append(
             {
                 "num_chargers": n_ch,
@@ -234,7 +236,83 @@ def run_sensitivity_analysis(seed: int = 42) -> dict[str, list[dict[str, Any]]]:
             }
         )
 
-    return {"temperature": temp_rows, "chargers": charger_rows}
+    # Realistic 2027 pilot fleet (S=6, M=6, L=0 — no heavy 150 kg drones yet): 0 vs 1 vs 3 vs 5 chargers
+    pilot_sm_rows: list[dict[str, Any]] = []
+    for season, temp in [("offseason_ice_drift", -10.0), ("winter_cold", -20.0)]:
+        for n_ch in charger_counts:
+            inst = generate_yakutia_instance(
+                seed=seed,
+                season_mode=season,
+                num_chargers=n_ch,
+                temp_override_c=temp,
+                fleet_counts={"S": 6, "M": 6, "L": 0},
+            )
+            geo = GeoCache(inst)
+            m = ALNSSolver(
+                seed=seed, iterations=120, allow_chargers=(n_ch > 0)
+            ).solve(inst, geo=geo).metrics
+            pilot_sm_rows.append(
+                {
+                    "season": season,
+                    "temp_c": temp,
+                    "num_chargers": n_ch,
+                    "cost_per_kg": m.cost_per_kg,
+                    "net_benefit_rub": m.net_benefit_rub,
+                    "served_orders_pct": m.served_orders_pct,
+                    "total_charges": m.total_charges,
+                    "total_km": m.total_km,
+                    "total_routes": m.total_routes,
+                }
+            )
+
+    return {
+        "temperature": temp_rows,
+        "chargers": charger_rows,
+        "chargers_pilot_sm": pilot_sm_rows,
+    }
+
+
+def compute_station_economics(pilot_sm_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compute CAPEX, OPEX, and payback for 0 / 1 / 3 / 5 swap-charging stations [Assumption]."""
+    capex_per_station_rub = 4_000_000.0
+    opex_per_station_month_rub = 150_000.0
+    offseason_rows = {
+        int(r["num_chargers"]): r
+        for r in pilot_sm_rows
+        if r["season"] == "offseason_ice_drift"
+    }
+    econ_rows: list[dict[str, Any]] = []
+    for n_ch in (0, 1, 3, 5):
+        r = offseason_rows[n_ch]
+        weekly_net = float(r["net_benefit_rub"])
+        monthly_gross_benefit = weekly_net * 4.0
+        monthly_opex = n_ch * opex_per_station_month_rub
+        monthly_net_cashflow = monthly_gross_benefit - monthly_opex
+        capex = n_ch * capex_per_station_rub
+        payback_months = (
+            round(capex / monthly_net_cashflow, 1)
+            if (capex > 0 and monthly_net_cashflow > 0)
+            else 0.0
+        )
+        payback_2x_months = (
+            round(capex / (monthly_gross_benefit * 2.0 - monthly_opex), 1)
+            if (capex > 0 and (monthly_gross_benefit * 2.0 - monthly_opex) > 0)
+            else 0.0
+        )
+        econ_rows.append(
+            {
+                "num_chargers": n_ch,
+                "capex_mln_rub": round(capex / 1_000_000.0, 1),
+                "opex_k_rub_month": round(monthly_opex / 1_000.0, 1),
+                "pilot_benefit_k_rub_month": round(monthly_gross_benefit / 1_000.0, 1),
+                "net_cashflow_k_rub_month": round(monthly_net_cashflow / 1_000.0, 1),
+                "payback_pilot_months": payback_months,
+                "payback_2x_scale_months": payback_2x_months,
+                "served_orders_pct": r["served_orders_pct"],
+                "cost_per_kg": r["cost_per_kg"],
+            }
+        )
+    return econ_rows
 
 
 def _save_charts(
@@ -362,7 +440,7 @@ def _save_charts(
     axes[1].set_xlabel("Enabled Chargers")
     axes[1].set_ylabel("Served Orders (%)")
     axes[1].set_ylim(0, 105)
-    axes[1].set_title("Charger Infrastructure Sensitivity (-20C, 1 vs 3 vs 5)")
+    axes[1].set_title("Charger Infrastructure Sensitivity (-20C, 0 vs 1 vs 3 vs 5)")
     for i, (s, nb) in enumerate(zip(df_ch["served_orders_pct"], df_ch["net_benefit_rub"])):
         axes[1].text(i, s + 2.5, f"{s:.1f}%\n({nb/1000:.0f}k RUB)", ha="center", fontsize=8.5, fontweight="bold")
 
@@ -370,21 +448,52 @@ def _save_charts(
     fig.savefig(CHARTS_DIR / "04_sensitivity_analysis.png", dpi=160)
     plt.close(fig)
 
-    pfig4 = make_subplots(rows=1, cols=2, subplot_titles=("Temperature Sensitivity", "Chargers Sensitivity (1 vs 3 vs 5)"))
+    pfig4 = make_subplots(rows=1, cols=2, subplot_titles=("Temperature Sensitivity", "Chargers Sensitivity (0 vs 1 vs 3 vs 5)"))
     pfig4.add_trace(go.Scatter(x=df_t["temp_c"], y=df_t["alns_energy_feasible_pct"], name="ALNS Feasible %", mode="lines+markers"), row=1, col=1)
     pfig4.add_trace(go.Scatter(x=df_t["temp_c"], y=df_t["classic_energy_feasible_pct"], name="Classic VRP Feasible %", mode="lines+markers"), row=1, col=1)
     pfig4.add_trace(go.Bar(x=[f"{n} chargers" for n in df_ch["num_chargers"]], y=df_ch["served_orders_pct"], name="Served %"), row=1, col=2)
     pfig4.update_layout(title="Sensitivity Analysis (Temperature & Chargers)", height=420)
     pfig4.write_html(str(CHARTS_DIR / "04_sensitivity_analysis.html"), include_plotlyjs="cdn")
 
+    # 5. Direct Comparison: With vs Without Chargers (2027 S+M Pilot Fleet)
+    df_sm = pd.DataFrame(sens_info["chargers_pilot_sm"])
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+    for season_label, color in [("offseason_ice_drift", "#059669"), ("winter_cold", "#2563eb")]:
+        sub = df_sm[df_sm["season"] == season_label]
+        axes[0].plot(sub["num_chargers"], sub["served_orders_pct"], marker="o", linewidth=2.3, color=color, label=season_label)
+        axes[1].plot(sub["num_chargers"], sub["net_benefit_rub"] / 1000.0, marker="s", linewidth=2.3, color=color, label=season_label)
+    axes[0].set_xticks([0, 1, 3, 5])
+    axes[0].set_xlabel("Enabled Chargers")
+    axes[0].set_ylabel("Served Orders (%)")
+    axes[0].set_ylim(0, 70)
+    axes[0].set_title("2027 S+M Pilot Fleet: Order Coverage (0 vs 1 vs 3 vs 5 Chargers)")
+    axes[0].legend()
+    axes[1].set_xticks([0, 1, 3, 5])
+    axes[1].set_xlabel("Enabled Chargers")
+    axes[1].set_ylabel("Weekly Net Benefit (k RUB)")
+    axes[1].set_title("2027 S+M Pilot Fleet: Net Benefit (0 vs 1 vs 3 vs 5 Chargers)")
+    axes[1].legend()
+    fig.tight_layout()
+    fig.savefig(CHARTS_DIR / "05_chargers_vs_no_chargers.png", dpi=160)
+    plt.close(fig)
+
+    pfig5 = make_subplots(rows=1, cols=2, subplot_titles=("Served Orders % (S+M Fleet)", "Weekly Net Benefit RUB (S+M Fleet)"))
+    for season_label, color in [("offseason_ice_drift", "#059669"), ("winter_cold", "#2563eb")]:
+        sub = df_sm[df_sm["season"] == season_label]
+        pfig5.add_trace(go.Scatter(x=sub["num_chargers"], y=sub["served_orders_pct"], name=f"{season_label} served%", mode="lines+markers", line=dict(color=color)), row=1, col=1)
+        pfig5.add_trace(go.Scatter(x=sub["num_chargers"], y=sub["net_benefit_rub"], name=f"{season_label} net", mode="lines+markers", line=dict(color=color)), row=1, col=2)
+    pfig5.update_layout(title="With vs Without Chargers (2027 S+M Pilot Fleet)", height=420)
+    pfig5.write_html(str(CHARTS_DIR / "05_chargers_vs_no_chargers.html"), include_plotlyjs="cdn")
+
 
 def run_all_benchmarks(seed: int = 42) -> dict[str, Any]:
-    """Run all 4 benchmark suites, save JSON/Markdown/PNG/HTML artifacts, and return payload."""
+    """Run all 4 benchmark suites + station economics, save JSON/Markdown/PNG/HTML artifacts, and return payload."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     comp_rows, alns_json = run_solver_comparison(seed=seed)
     gap_info = run_optimality_gap(seed=seed)
     ablation_rows = run_ablation_study(seed=seed)
     sens_info = run_sensitivity_analysis(seed=seed)
+    station_econ = compute_station_economics(sens_info["chargers_pilot_sm"])
 
     _save_charts(comp_rows, gap_info, ablation_rows, sens_info)
 
@@ -394,6 +503,7 @@ def run_all_benchmarks(seed: int = 42) -> dict[str, Any]:
         "optimality_gap": gap_info,
         "ablation_study": ablation_rows,
         "sensitivity_analysis": sens_info,
+        "station_economics_assumptions": station_econ,
         "alns_sample_output": alns_json,
     }
 
@@ -405,6 +515,8 @@ def run_all_benchmarks(seed: int = 42) -> dict[str, Any]:
     df_abl = pd.DataFrame(ablation_rows)
     df_temp = pd.DataFrame(sens_info["temperature"])
     df_ch = pd.DataFrame(sens_info["chargers"])
+    df_sm = pd.DataFrame(sens_info["chargers_pilot_sm"])
+    df_econ = pd.DataFrame(station_econ)
 
     md_lines = [
         "# HF-EVRP-PC-L Benchmark Results (Yakutia Pilot, seed=42)",
@@ -423,8 +535,14 @@ def run_all_benchmarks(seed: int = 42) -> dict[str, Any]:
         "## 4. Sensitivity Analysis — Ambient Temperature",
         _df_to_markdown(df_temp),
         "",
-        "## 5. Sensitivity Analysis — Number of Enabled Chargers (-20C)",
+        "## 5. Sensitivity Analysis — Number of Enabled Chargers (-20C, S+M+L Fleet)",
         _df_to_markdown(df_ch),
+        "",
+        "## 6. Direct Comparison: With vs Without Chargers (2027 S+M Pilot Fleet)",
+        _df_to_markdown(df_sm),
+        "",
+        "## 7. Station Unit Economics (CAPEX 4.0M RUB/station, OPEX 150k RUB/mo/station [Assumption])",
+        _df_to_markdown(df_econ),
         "",
     ]
     (REPORTS_DIR / "benchmark_summary.md").write_text("\n".join(md_lines), encoding="utf-8")

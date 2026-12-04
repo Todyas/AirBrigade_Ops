@@ -11,7 +11,7 @@
       "planned_net_benefit_rub": -1282467.03,
       "served_orders_pct": 100.0,
       "energy_feasible_pct": 53.85,
-      "runtime_ms": 7.18,
+      "runtime_ms": 3.62,
       "total_routes": 39,
       "total_charges": 0
     },
@@ -25,7 +25,7 @@
       "planned_net_benefit_rub": -965935.38,
       "served_orders_pct": 100.0,
       "energy_feasible_pct": 19.05,
-      "runtime_ms": 3.8,
+      "runtime_ms": 4.65,
       "total_routes": 21,
       "total_charges": 0
     },
@@ -39,7 +39,7 @@
       "planned_net_benefit_rub": -174670.02,
       "served_orders_pct": 89.74,
       "energy_feasible_pct": 42.86,
-      "runtime_ms": 27.38,
+      "runtime_ms": 30.28,
       "total_routes": 14,
       "total_charges": 0
     },
@@ -53,7 +53,7 @@
       "planned_net_benefit_rub": 280001.56,
       "served_orders_pct": 51.28,
       "energy_feasible_pct": 100.0,
-      "runtime_ms": 1515.55,
+      "runtime_ms": 1712.36,
       "total_routes": 6,
       "total_charges": 3
     }
@@ -65,8 +65,8 @@
     "optimality_gap_pct": 0.0,
     "exact_cost_per_kg": 550.14,
     "alns_cost_per_kg": 550.14,
-    "exact_runtime_ms": 8102.07,
-    "alns_runtime_ms": 329.43,
+    "exact_runtime_ms": 9499.99,
+    "alns_runtime_ms": 302.04,
     "exact_routes": 1,
     "alns_routes": 1
   },
@@ -172,6 +172,14 @@
     ],
     "chargers": [
       {
+        "num_chargers": 0,
+        "cost_per_kg": 1012.56,
+        "net_benefit_rub": 172100.88,
+        "served_orders_pct": 38.46,
+        "total_charges": 0,
+        "total_km": 358.5
+      },
+      {
         "num_chargers": 1,
         "cost_per_kg": 892.83,
         "net_benefit_rub": 166135.66,
@@ -195,11 +203,147 @@
         "total_charges": 3,
         "total_km": 723.04
       }
+    ],
+    "chargers_pilot_sm": [
+      {
+        "season": "offseason_ice_drift",
+        "temp_c": -10.0,
+        "num_chargers": 0,
+        "cost_per_kg": 1088.32,
+        "net_benefit_rub": 254723.06,
+        "served_orders_pct": 33.33,
+        "total_charges": 0,
+        "total_km": 502.66,
+        "total_routes": 5
+      },
+      {
+        "season": "offseason_ice_drift",
+        "temp_c": -10.0,
+        "num_chargers": 1,
+        "cost_per_kg": 1072.71,
+        "net_benefit_rub": 253770.63,
+        "served_orders_pct": 38.46,
+        "total_charges": 1,
+        "total_km": 532.21,
+        "total_routes": 5
+      },
+      {
+        "season": "offseason_ice_drift",
+        "temp_c": -10.0,
+        "num_chargers": 3,
+        "cost_per_kg": 1154.31,
+        "net_benefit_rub": 286985.62,
+        "served_orders_pct": 41.03,
+        "total_charges": 2,
+        "total_km": 627.43,
+        "total_routes": 5
+      },
+      {
+        "season": "offseason_ice_drift",
+        "temp_c": -10.0,
+        "num_chargers": 5,
+        "cost_per_kg": 1295.92,
+        "net_benefit_rub": 327203.59,
+        "served_orders_pct": 51.28,
+        "total_charges": 4,
+        "total_km": 873.41,
+        "total_routes": 6
+      },
+      {
+        "season": "winter_cold",
+        "temp_c": -20.0,
+        "num_chargers": 0,
+        "cost_per_kg": 672.44,
+        "net_benefit_rub": 162378.66,
+        "served_orders_pct": 25.64,
+        "total_charges": 0,
+        "total_km": 258.54,
+        "total_routes": 3
+      },
+      {
+        "season": "winter_cold",
+        "temp_c": -20.0,
+        "num_chargers": 1,
+        "cost_per_kg": 672.44,
+        "net_benefit_rub": 162378.66,
+        "served_orders_pct": 25.64,
+        "total_charges": 0,
+        "total_km": 258.54,
+        "total_routes": 3
+      },
+      {
+        "season": "winter_cold",
+        "temp_c": -20.0,
+        "num_chargers": 3,
+        "cost_per_kg": 1092.48,
+        "net_benefit_rub": 171743.12,
+        "served_orders_pct": 41.03,
+        "total_charges": 2,
+        "total_km": 588.67,
+        "total_routes": 5
+      },
+      {
+        "season": "winter_cold",
+        "temp_c": -20.0,
+        "num_chargers": 5,
+        "cost_per_kg": 951.93,
+        "net_benefit_rub": 192196.33,
+        "served_orders_pct": 38.46,
+        "total_charges": 2,
+        "total_km": 505.8,
+        "total_routes": 4
+      }
     ]
   },
+  "station_economics_assumptions": [
+    {
+      "num_chargers": 0,
+      "capex_mln_rub": 0.0,
+      "opex_k_rub_month": 0.0,
+      "pilot_benefit_k_rub_month": 1018.9,
+      "net_cashflow_k_rub_month": 1018.9,
+      "payback_pilot_months": 0.0,
+      "payback_2x_scale_months": 0.0,
+      "served_orders_pct": 33.33,
+      "cost_per_kg": 1088.32
+    },
+    {
+      "num_chargers": 1,
+      "capex_mln_rub": 4.0,
+      "opex_k_rub_month": 150.0,
+      "pilot_benefit_k_rub_month": 1015.1,
+      "net_cashflow_k_rub_month": 865.1,
+      "payback_pilot_months": 4.6,
+      "payback_2x_scale_months": 2.1,
+      "served_orders_pct": 38.46,
+      "cost_per_kg": 1072.71
+    },
+    {
+      "num_chargers": 3,
+      "capex_mln_rub": 12.0,
+      "opex_k_rub_month": 450.0,
+      "pilot_benefit_k_rub_month": 1147.9,
+      "net_cashflow_k_rub_month": 697.9,
+      "payback_pilot_months": 17.2,
+      "payback_2x_scale_months": 6.5,
+      "served_orders_pct": 41.03,
+      "cost_per_kg": 1154.31
+    },
+    {
+      "num_chargers": 5,
+      "capex_mln_rub": 20.0,
+      "opex_k_rub_month": 750.0,
+      "pilot_benefit_k_rub_month": 1308.8,
+      "net_cashflow_k_rub_month": 558.8,
+      "payback_pilot_months": 35.8,
+      "payback_2x_scale_months": 10.7,
+      "served_orders_pct": 51.28,
+      "cost_per_kg": 1295.92
+    }
+  ],
   "alns_sample_output": {
     "solver_name": "HF-EVRP-PC-L (ALNS)",
-    "runtime_ms": 1515.55,
+    "runtime_ms": 1712.36,
     "weather_snapshot": {
       "temp_c": -10.0,
       "wind_speed_ms": 5.8,
@@ -214,7 +358,7 @@
     "kpis": {
       "solver_name": "HF-EVRP-PC-L (ALNS)",
       "seed": 42,
-      "runtime_ms": 1515.55,
+      "runtime_ms": 1712.36,
       "served_orders": 20,
       "total_orders": 39,
       "served_orders_pct": 51.28,
