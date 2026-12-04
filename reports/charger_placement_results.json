@@ -1,0 +1,382 @@
+{
+  "seed": 42,
+  "fleet_counts": {
+    "S": 6,
+    "M": 6,
+    "L": 0
+  },
+  "candidate_pool": [
+    {
+      "node_id": "NIZHNY_BESTYAKH",
+      "name": "Нижний Бестях",
+      "district": "Мегино-Кангаласский",
+      "lat": 61.9619,
+      "lon": 129.9122,
+      "population": 4080,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 148.43,
+      "isolated_nodes_90km": 18,
+      "dist_nearest_depot_km": 13.6
+    },
+    {
+      "node_id": "PAVLOVSK",
+      "name": "Павловск",
+      "district": "Мегино-Кангаласский",
+      "lat": 61.8742,
+      "lon": 129.8556,
+      "population": 2320,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 148.43,
+      "isolated_nodes_90km": 18,
+      "dist_nearest_depot_km": 20.9
+    },
+    {
+      "node_id": "TYUNGYULYU",
+      "name": "Тюнгюлю",
+      "district": "Мегино-Кангаласский",
+      "lat": 62.195,
+      "lon": 130.713,
+      "population": 2157,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 144.52,
+      "isolated_nodes_90km": 18,
+      "dist_nearest_depot_km": 58.0
+    },
+    {
+      "node_id": "MAYA",
+      "name": "Майя",
+      "district": "Мегино-Кангаласский",
+      "lat": 61.7372,
+      "lon": 130.2811,
+      "population": 7212,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 132.93,
+      "isolated_nodes_90km": 16,
+      "dist_nearest_depot_km": 47.6
+    },
+    {
+      "node_id": "KHAPTAGAI",
+      "name": "Хаптагай",
+      "district": "Мегино-Кангаласский",
+      "lat": 61.7875,
+      "lon": 129.7847,
+      "population": 1120,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 132.93,
+      "isolated_nodes_90km": 16,
+      "dist_nearest_depot_km": 30.4
+    },
+    {
+      "node_id": "TEKHTYUR",
+      "name": "Техтюр",
+      "district": "Хангаласский",
+      "lat": 61.7511,
+      "lon": 129.5128,
+      "population": 720,
+      "access_type": "YEAR_ROUND",
+      "isolated_demand_kg_90km": 132.93,
+      "isolated_nodes_90km": 16,
+      "dist_nearest_depot_km": 36.8
+    },
+    {
+      "node_id": "OKTEMTSY",
+      "name": "Октёмцы",
+      "district": "Хангаласский",
+      "lat": 61.6694,
+      "lon": 129.4036,
+      "population": 2140,
+      "access_type": "YEAR_ROUND",
+      "isolated_demand_kg_90km": 119.53,
+      "isolated_nodes_90km": 15,
+      "dist_nearest_depot_km": 26.6
+    },
+    {
+      "node_id": "ULAKH_AN",
+      "name": "Улах-Ан",
+      "district": "Хангаласский",
+      "lat": 61.5536,
+      "lon": 129.2719,
+      "population": 890,
+      "access_type": "YEAR_ROUND",
+      "isolated_demand_kg_90km": 112.13,
+      "isolated_nodes_90km": 14,
+      "dist_nearest_depot_km": 10.9
+    },
+    {
+      "node_id": "KERDEM",
+      "name": "Кердём",
+      "district": "Хангаласский",
+      "lat": 61.4314,
+      "lon": 129.1956,
+      "population": 974,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 108.9,
+      "isolated_nodes_90km": 13,
+      "dist_nearest_depot_km": 6.8
+    },
+    {
+      "node_id": "KACHIKATTSY",
+      "name": "Качикатцы",
+      "district": "Хангаласский",
+      "lat": 61.3097,
+      "lon": 129.2981,
+      "population": 950,
+      "access_type": "FERRY_ICE",
+      "isolated_demand_kg_90km": 108.9,
+      "isolated_nodes_90km": 13,
+      "dist_nearest_depot_km": 22.6
+    }
+  ],
+  "selection_history": [
+    {
+      "k": 0,
+      "added_node_id": null,
+      "added_name": "Baseline (без зарядок)",
+      "selected_node_ids": [],
+      "selected_names": [],
+      "weighted_net_benefit_rub": 222402.52,
+      "weighted_cost_per_kg": 942.76,
+      "weighted_served_pct": 30.64,
+      "marginal_weekly_gain_rub": 0.0,
+      "marginal_monthly_gain_rub": 0.0,
+      "capex_mln_rub": 0.0,
+      "opex_k_rub_month": 0.0,
+      "cum_monthly_benefit_k_rub": 889.6,
+      "cum_net_cashflow_k_rub_month": 889.6,
+      "cum_payback_months": 0.0,
+      "marginal_payback_months": null,
+      "marginal_opex_covered": true,
+      "per_season": {
+        "offseason_ice_drift": {
+          "temp_c": -10.0,
+          "net_benefit_rub": 254723.06,
+          "cost_per_kg": 1088.32,
+          "served_orders_pct": 33.33,
+          "total_charges": 0,
+          "total_km": 502.66,
+          "total_routes": 5
+        },
+        "winter_cold": {
+          "temp_c": -20.0,
+          "net_benefit_rub": 162378.66,
+          "cost_per_kg": 672.44,
+          "served_orders_pct": 25.64,
+          "total_charges": 0,
+          "total_km": 258.54,
+          "total_routes": 3
+        }
+      }
+    },
+    {
+      "k": 1,
+      "added_node_id": "TYUNGYULYU",
+      "added_name": "Тюнгюлю",
+      "selected_node_ids": [
+        "TYUNGYULYU"
+      ],
+      "selected_names": [
+        "Тюнгюлю"
+      ],
+      "weighted_net_benefit_rub": 244871.27,
+      "weighted_cost_per_kg": 1056.6,
+      "weighted_served_pct": 40.64,
+      "marginal_weekly_gain_rub": 22468.75,
+      "marginal_monthly_gain_rub": 89875.0,
+      "capex_mln_rub": 4.0,
+      "opex_k_rub_month": 150.0,
+      "cum_monthly_benefit_k_rub": 979.5,
+      "cum_net_cashflow_k_rub_month": 829.5,
+      "cum_payback_months": 4.8,
+      "marginal_payback_months": null,
+      "marginal_opex_covered": false,
+      "per_season": {
+        "offseason_ice_drift": {
+          "temp_c": -10.0,
+          "net_benefit_rub": 289290.37,
+          "cost_per_kg": 1263.46,
+          "served_orders_pct": 48.72,
+          "total_charges": 3,
+          "total_km": 792.66,
+          "total_routes": 6
+        },
+        "winter_cold": {
+          "temp_c": -20.0,
+          "net_benefit_rub": 162378.66,
+          "cost_per_kg": 672.44,
+          "served_orders_pct": 25.64,
+          "total_charges": 0,
+          "total_km": 258.54,
+          "total_routes": 3
+        }
+      }
+    },
+    {
+      "k": 2,
+      "added_node_id": "MAYA",
+      "added_name": "Майя",
+      "selected_node_ids": [
+        "TYUNGYULYU",
+        "MAYA"
+      ],
+      "selected_names": [
+        "Тюнгюлю",
+        "Майя"
+      ],
+      "weighted_net_benefit_rub": 260613.93,
+      "weighted_cost_per_kg": 1218.13,
+      "weighted_served_pct": 47.82,
+      "marginal_weekly_gain_rub": 15742.66,
+      "marginal_monthly_gain_rub": 62970.64,
+      "capex_mln_rub": 8.0,
+      "opex_k_rub_month": 300.0,
+      "cum_monthly_benefit_k_rub": 1042.5,
+      "cum_net_cashflow_k_rub_month": 742.5,
+      "cum_payback_months": 10.8,
+      "marginal_payback_months": null,
+      "marginal_opex_covered": false,
+      "per_season": {
+        "offseason_ice_drift": {
+          "temp_c": -10.0,
+          "net_benefit_rub": 306173.08,
+          "cost_per_kg": 1246.32,
+          "served_orders_pct": 48.72,
+          "total_charges": 3,
+          "total_km": 787.52,
+          "total_routes": 6
+        },
+        "winter_cold": {
+          "temp_c": -20.0,
+          "net_benefit_rub": 176004.07,
+          "cost_per_kg": 1165.77,
+          "served_orders_pct": 46.15,
+          "total_charges": 4,
+          "total_km": 705.46,
+          "total_routes": 5
+        }
+      }
+    },
+    {
+      "k": 3,
+      "added_node_id": "KERDEM",
+      "added_name": "Кердём",
+      "selected_node_ids": [
+        "TYUNGYULYU",
+        "MAYA",
+        "KERDEM"
+      ],
+      "selected_names": [
+        "Тюнгюлю",
+        "Майя",
+        "Кердём"
+      ],
+      "weighted_net_benefit_rub": 268203.63,
+      "weighted_cost_per_kg": 1287.26,
+      "weighted_served_pct": 49.48,
+      "marginal_weekly_gain_rub": 7589.7,
+      "marginal_monthly_gain_rub": 30358.8,
+      "capex_mln_rub": 12.0,
+      "opex_k_rub_month": 450.0,
+      "cum_monthly_benefit_k_rub": 1072.8,
+      "cum_net_cashflow_k_rub_month": 622.8,
+      "cum_payback_months": 19.3,
+      "marginal_payback_months": null,
+      "marginal_opex_covered": false,
+      "per_season": {
+        "offseason_ice_drift": {
+          "temp_c": -10.0,
+          "net_benefit_rub": 317849.54,
+          "cost_per_kg": 1352.68,
+          "served_orders_pct": 51.28,
+          "total_charges": 5,
+          "total_km": 913.25,
+          "total_routes": 6
+        },
+        "winter_cold": {
+          "temp_c": -20.0,
+          "net_benefit_rub": 176004.07,
+          "cost_per_kg": 1165.77,
+          "served_orders_pct": 46.15,
+          "total_charges": 4,
+          "total_km": 705.46,
+          "total_routes": 5
+        }
+      }
+    },
+    {
+      "k": 4,
+      "added_node_id": "KHAPTAGAI",
+      "added_name": "Хаптагай",
+      "selected_node_ids": [
+        "TYUNGYULYU",
+        "MAYA",
+        "KERDEM",
+        "KHAPTAGAI"
+      ],
+      "selected_names": [
+        "Тюнгюлю",
+        "Майя",
+        "Кердём",
+        "Хаптагай"
+      ],
+      "weighted_net_benefit_rub": 268203.63,
+      "weighted_cost_per_kg": 1287.26,
+      "weighted_served_pct": 49.48,
+      "marginal_weekly_gain_rub": 0.0,
+      "marginal_monthly_gain_rub": 0.0,
+      "capex_mln_rub": 16.0,
+      "opex_k_rub_month": 600.0,
+      "cum_monthly_benefit_k_rub": 1072.8,
+      "cum_net_cashflow_k_rub_month": 472.8,
+      "cum_payback_months": 33.8,
+      "marginal_payback_months": null,
+      "marginal_opex_covered": false,
+      "per_season": {
+        "offseason_ice_drift": {
+          "temp_c": -10.0,
+          "net_benefit_rub": 317849.54,
+          "cost_per_kg": 1352.68,
+          "served_orders_pct": 51.28,
+          "total_charges": 5,
+          "total_km": 913.25,
+          "total_routes": 6
+        },
+        "winter_cold": {
+          "temp_c": -20.0,
+          "net_benefit_rub": 176004.07,
+          "cost_per_kg": 1165.77,
+          "served_orders_pct": 46.15,
+          "total_charges": 4,
+          "total_km": 705.46,
+          "total_routes": 5
+        }
+      }
+    }
+  ],
+  "recommended_k": 3,
+  "recommended_stations": [
+    {
+      "rank": 1,
+      "node_id": "TYUNGYULYU",
+      "name": "Тюнгюлю",
+      "district": "Мегино-Кангаласский",
+      "lat": 62.195,
+      "lon": 130.713
+    },
+    {
+      "rank": 2,
+      "node_id": "MAYA",
+      "name": "Майя",
+      "district": "Мегино-Кангаласский",
+      "lat": 61.7372,
+      "lon": 130.2811
+    },
+    {
+      "rank": 3,
+      "node_id": "KERDEM",
+      "name": "Кердём",
+      "district": "Хангаласский",
+      "lat": 61.4314,
+      "lon": 129.1956
+    }
+  ]
+}
