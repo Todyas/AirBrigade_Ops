@@ -1,0 +1,6 @@
+station_id,name,station_type,mode,lat,lon,enabled,turnaround_min,capex_rub,opex_rub_month,has_lte_sync,elrp_rank,selected_by
+YAKUTSK,Якутск (База),DEPOT,base_hub,62.0392,129.7358,True,15.0,0,0,True,0,DEPOT
+POKROVSK,Покровск (База ЦРБ),DEPOT,base_hub,61.4839,129.1506,True,15.0,0,0,True,0,DEPOT
+CH_TYUNGYULYU,ЗС Тюнгюлю (Swap),CHARGER,swap,62.195,130.713,True,10.0,4000000,150000,True,1,ELRP_OPTIMIZER
+CH_MAYA,ЗС Майя (Swap),CHARGER,swap,61.7372,130.2811,True,10.0,4000000,150000,True,2,ELRP_OPTIMIZER
+CH_KERDEM,ЗС Кердём (Swap),CHARGER,swap,61.4314,129.1956,True,10.0,4000000,150000,True,3,ELRP_OPTIMIZER

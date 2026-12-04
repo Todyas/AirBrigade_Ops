@@ -1,0 +1,180 @@
+{
+  "version": "v1",
+  "config": {
+    "visState": {
+      "filters": [],
+      "layers": [
+        {
+          "id": "demand_hexbin",
+          "type": "hexagon",
+          "config": {
+            "dataId": "sakha_demand",
+            "label": "Demand Hexbin (kg)",
+            "color": [
+              255,
+              153,
+              31
+            ],
+            "columns": {
+              "lat": "lat",
+              "lng": "lon"
+            },
+            "isVisible": true,
+            "visConfig": {
+              "opacity": 0.72,
+              "worldUnitSize": 10,
+              "resolution": 8,
+              "colorRange": {
+                "name": "Uber Viz Sequential 6",
+                "type": "sequential",
+                "category": "Uber",
+                "colors": [
+                  "#12939A",
+                  "#5DBB9F",
+                  "#F5D061",
+                  "#F28E2B",
+                  "#E15759",
+                  "#B01729"
+                ]
+              },
+              "coverage": 0.88,
+              "enable3d": true,
+              "sizeRange": [
+                0,
+                600
+              ],
+              "elevationScale": 18,
+              "colorAggregation": "sum",
+              "sizeAggregation": "sum"
+            },
+            "colorField": {
+              "name": "total_kg",
+              "type": "real"
+            },
+            "sizeField": {
+              "name": "total_kg",
+              "type": "real"
+            }
+          }
+        },
+        {
+          "id": "routes_arcs",
+          "type": "arc",
+          "config": {
+            "dataId": "sakha_routes",
+            "label": "ALNS UAV Routes",
+            "color": [
+              16,
+              185,
+              129
+            ],
+            "columns": {
+              "lat0": "start_lat",
+              "lng0": "start_lon",
+              "lat1": "end_lat",
+              "lng1": "end_lon"
+            },
+            "isVisible": true,
+            "visConfig": {
+              "opacity": 0.9,
+              "thickness": 3.5,
+              "colorRange": {
+                "name": "Global Warming",
+                "type": "sequential",
+                "category": "Uber",
+                "colors": [
+                  "#10B981",
+                  "#38BDF8",
+                  "#F59E0B"
+                ]
+              },
+              "targetColor": [
+                56,
+                189,
+                248
+              ]
+            }
+          }
+        },
+        {
+          "id": "stations_points",
+          "type": "point",
+          "config": {
+            "dataId": "sakha_stations",
+            "label": "Depots & Swap Chargers",
+            "color": [
+              244,
+              63,
+              94
+            ],
+            "columns": {
+              "lat": "lat",
+              "lng": "lon"
+            },
+            "isVisible": true,
+            "visConfig": {
+              "radius": 18,
+              "fixedRadius": false,
+              "opacity": 0.95,
+              "outline": true,
+              "thickness": 2,
+              "colorRange": {
+                "name": "Custom",
+                "type": "qualitative",
+                "category": "Uber",
+                "colors": [
+                  "#38BDF8",
+                  "#F43F5E"
+                ]
+              }
+            },
+            "colorField": {
+              "name": "station_type",
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "interactionConfig": {
+        "tooltip": {
+          "fieldsToShow": {
+            "sakha_demand": [
+              "settlement_name",
+              "category",
+              "total_kg",
+              "service_status",
+              "cost_per_kg_rub"
+            ],
+            "sakha_routes": [
+              "route_id",
+              "uav_class",
+              "from_id",
+              "to_id",
+              "leg_dist_km",
+              "battery_pct_after",
+              "link_state"
+            ],
+            "sakha_stations": [
+              "station_id",
+              "name",
+              "station_type",
+              "mode",
+              "capex_rub"
+            ]
+          },
+          "enabled": true
+        }
+      }
+    },
+    "mapState": {
+      "bearing": 12,
+      "latitude": 61.85,
+      "longitude": 130.1,
+      "pitch": 42,
+      "zoom": 7.6
+    },
+    "mapStyle": {
+      "styleType": "dark"
+    }
+  }
+}
