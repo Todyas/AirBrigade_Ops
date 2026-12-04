@@ -91,6 +91,8 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
     assert ok_res["kpis"]["total_routes"] >= 3
     assert len(ok_res["offline_simulation"]["events"]) >= 2
     assert len(ok_res["offline_simulation"]["events"][0]["sha256_packet"]) == 12
+    assert ok_res["decisions"][0]["category"] in {"med", "ecom", "bank_cash", "spare_parts"}
+    assert json.dumps(ok_res, ensure_ascii=False, allow_nan=False)
 
     # 2. Blocking M class via ERA-GLONASS reduces fleet capacity and flags BLOCKED_ERA
     blocked_res = solve_demo_request(
@@ -130,7 +132,10 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
         )
         with urllib.request.urlopen(req) as r:
             assert r.status == 200
-            payload = json.loads(r.read().decode("utf-8"))
+            raw_bytes = r.read()
+            assert b"NaN" not in raw_bytes
+            assert b"Infinity" not in raw_bytes
+            payload = json.loads(raw_bytes.decode("utf-8"))
             assert payload["kpis"]["total_routes"] >= 1
     finally:
         server.shutdown()

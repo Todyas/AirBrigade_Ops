@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -33,6 +34,17 @@ CHARTS_DIR = REPORTS_DIR / "charts"
 KEPLER_DIR = REPORTS_DIR / "kepler"
 ELRP_JSON_PATH = REPORTS_DIR / "charger_placement_results.json"
 SAMPLE_CSV_PATH = Path("data/sample_team_weekly_orders.csv")
+
+
+def _sanitize_json(obj: Any) -> Any:
+    """Recursively replace NaN/Inf floats with None for strict RFC 8259 JSON compliance."""
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, dict):
+        return {k: _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json(v) for v in obj]
+    return obj
 
 
 def _load_elrp_ranks(elrp_path: Path = ELRP_JSON_PATH) -> dict[str, int]:
@@ -191,23 +203,31 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     pilot_routes, pilot_labels = _select_pilot_3routes(res.routes, inst=inst)
     pilot_df = _routes_to_arcs_df(pilot_routes, inst, pilot_labels=pilot_labels)
     routes_df, decisions_df = build_service_dataframes(res)
+    order_map = inst.order_map()
+    decision_records = []
+    for d in res.decisions:
+        rec = d.to_dict()
+        rec["category"] = order_map[d.order_id].category if d.order_id in order_map else ""
+        decision_records.append(rec)
 
-    return {
-        "meta": meta,
-        "weather": res.weather.to_dict(),
-        "kpis": res.metrics.to_dict(),
-        "demand": demand_df.to_dict(orient="records"),
-        "arcs_all": arcs_df.to_dict(orient="records"),
-        "arcs_pilot": pilot_df.to_dict(orient="records"),
-        "stations": stations_df.to_dict(orient="records"),
-        "routes": routes_df.to_dict(orient="records"),
-        "decisions": decisions_df.to_dict(orient="records"),
-        "offline_simulation": _build_offline_simulation(res.routes),
-        "csv_exports": {
-            "routes_csv": routes_df.to_csv(index=False, encoding="utf-8"),
-            "decisions_csv": decisions_df.to_csv(index=False, encoding="utf-8"),
-        },
-    }
+    return _sanitize_json(
+        {
+            "meta": meta,
+            "weather": res.weather.to_dict(),
+            "kpis": res.metrics.to_dict(),
+            "demand": demand_df.to_dict(orient="records"),
+            "arcs_all": arcs_df.to_dict(orient="records"),
+            "arcs_pilot": pilot_df.to_dict(orient="records"),
+            "stations": stations_df.to_dict(orient="records"),
+            "routes": routes_df.to_dict(orient="records"),
+            "decisions": decision_records,
+            "offline_simulation": _build_offline_simulation(res.routes),
+            "csv_exports": {
+                "routes_csv": routes_df.to_csv(index=False, encoding="utf-8"),
+                "decisions_csv": decisions_df.to_csv(index=False, encoding="utf-8"),
+            },
+        }
+    )
 
 
 def get_demo_meta() -> dict[str, Any]:
@@ -248,9 +268,9 @@ def _render_demo_html() -> str:
   <meta charset="utf-8" />
   <title>AirBridge Ops · Live Demo (Sakha UAV Logistics)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="https://unpkg.com/deck.gl@8.9.35/dist.min.js"></script>
-  <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
-  <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/deck.gl@8.9.35/dist.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     html, body { margin: 0; padding: 0; height: 100%; background: #0b1120; color: #e2e8f0; overflow: hidden; }
@@ -440,34 +460,56 @@ def _render_demo_html() -> str:
 let STATE = null;
 let SHOW_PILOT = false;
 let UPLOADED_CSV_TEXT = null;
+let deckgl = null;
 
-const deckgl = new deck.DeckGL({
-  container: 'map',
-  mapStyle: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-  initialViewState: { longitude: 130.15, latitude: 61.82, zoom: 7.4, pitch: 45, bearing: 12 },
-  controller: true,
-  getTooltip: ({object, layer}) => {
-    if (!object) return null;
-    if (layer.id === 'hexbin') {
-      const pts = object.points || [];
-      const sumKg = pts.reduce((a, p) => a + (p.source ? p.source.total_kg : p.total_kg || 0), 0);
-      return {html: `<b>Кластер спроса (Hexbin)</b><br/>Заказов: ${pts.length}<br/>Суммарный спрос: <b>${sumKg.toFixed(1)} кг</b>`};
-    }
-    if (layer.id === 'arcs') {
-      return {html: `<b>${object.pilot_label || object.route_id}</b> (класс ${object.uav_class})<br/>${object.from_id} → ${object.to_id}<br/>${object.leg_dist_km} км · <b>${object.link_state}</b> · АКБ ${object.battery_pct_after}%`};
-    }
-    if (layer.id === 'stations') {
-      return {html: `<b>${object.name}</b><br/>Тип: ${object.station_type} (${object.mode})<br/>CAPEX: ${(object.capex_rub/1e6).toFixed(1)}M ₽`};
-    }
-    if (layer.id === 'nodes') {
-      return {html: `<b>${object.settlement_name}</b> (${object.district})<br/>Статус: <b>${object.service_status}</b> · ${object.total_kg} кг<br/>${object.decision_reason}`};
-    }
+function setStatus(msg, isError = false) {
+  const el = document.getElementById('csvStatus');
+  el.textContent = msg;
+  el.style.color = isError ? '#f87171' : '#94a3b8';
+}
+
+function ensureDeck() {
+  if (deckgl) return deckgl;
+  if (typeof deck === 'undefined') {
+    setStatus('Ошибка: библиотека 3D-карты (deck.gl) не загрузилась с CDN. Вкладки «Маршруты» и «Аналитика» работают.', true);
     return null;
   }
-});
+  try {
+    deckgl = new deck.DeckGL({
+      container: 'map',
+      mapStyle: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      initialViewState: { longitude: 130.15, latitude: 61.82, zoom: 7.4, pitch: 45, bearing: 12 },
+      controller: true,
+      getTooltip: ({object, layer}) => {
+        if (!object) return null;
+        if (layer.id === 'hexbin') {
+          const pts = object.points || [];
+          const sumKg = pts.reduce((a, p) => a + (p.source ? p.source.total_kg : p.total_kg || 0), 0);
+          return {html: `<b>Кластер спроса (Hexbin)</b><br/>Заказов: ${pts.length}<br/>Суммарный спрос: <b>${sumKg.toFixed(1)} кг</b>`};
+        }
+        if (layer.id === 'arcs') {
+          return {html: `<b>${object.pilot_label || object.route_id}</b> (класс ${object.uav_class})<br/>${object.from_id} → ${object.to_id}<br/>${object.leg_dist_km} км · <b>${object.link_state}</b> · АКБ ${object.battery_pct_after}%`};
+        }
+        if (layer.id === 'stations') {
+          return {html: `<b>${object.name}</b><br/>Тип: ${object.station_type} (${object.mode})<br/>CAPEX: ${(object.capex_rub/1e6).toFixed(1)}M ₽`};
+        }
+        if (layer.id === 'nodes') {
+          return {html: `<b>${object.settlement_name}</b> (${object.district})<br/>Статус: <b>${object.service_status}</b> · ${object.total_kg} кг<br/>${object.decision_reason}`};
+        }
+        return null;
+      }
+    });
+  } catch (err) {
+    setStatus(`WebGL/карта недоступна (${err.message}). Проверьте «Маршруты» и «Аналитика».`, true);
+    deckgl = null;
+  }
+  return deckgl;
+}
 
 function renderMap() {
   if (!STATE) return;
+  const gl = ensureDeck();
+  if (!gl) return;
   const showHex = document.getElementById('chkHex').checked;
   const showArcs = document.getElementById('chkArcs').checked;
   const showStations = document.getElementById('chkStations').checked;
@@ -512,7 +554,7 @@ function renderMap() {
       radiusMinPixels: 5,
       radiusMaxPixels: 14,
       getPosition: d => [d.lon, d.lat],
-      getRadius: d => Math.max(1500, Math.sqrt(Math.max(100, d.population)) * 45),
+      getRadius: d => Math.max(1500, Math.sqrt(Math.max(100, d.population || 100)) * 45),
       getFillColor: d => d.service_status === 'SERVED' ? [16,185,129,220] : [100,116,139,190]
     }));
   }
@@ -531,7 +573,7 @@ function renderMap() {
       getLineColor: [255,255,255,230]
     }));
   }
-  deckgl.setProps({layers});
+  gl.setProps({layers});
 }
 
 function renderTables() {
@@ -555,11 +597,11 @@ function renderTables() {
   const dRows = STATE.decisions.map(d => {
     const cls = d.status === 'SERVED' ? 'b-ok' : (d.status === 'GROUND_ONLY' ? 'b-warn' : 'b-bad');
     return `<tr>
-      <td>${d.order_id}</td><td>${d.node_id}</td><td>${d.category}</td>
+      <td>${d.order_id}</td><td>${d.node_id}</td><td>${d.category || '—'}</td>
       <td>${d.weight_kg} / ${d.backhaul_kg} кг</td>
       <td><span class="badge ${cls}">${d.status}</span></td>
       <td>${d.route_id || '—'}</td>
-      <td>${d.cost_per_kg_rub.toFixed(0)} ₽/кг</td>
+      <td>${Number(d.cost_per_kg_rub || 0).toFixed(0)} ₽/кг</td>
       <td>${d.decision_reason}</td>
     </tr>`;
   }).join('');
@@ -589,6 +631,7 @@ async function runSolve() {
   const btn = document.getElementById('runBtn');
   btn.disabled = true;
   btn.textContent = 'Считаю ALNS...';
+  setStatus('Выполняется расчёт маршрутов...');
   try {
     const src = document.getElementById('srcSelect').value;
     const payload = {
@@ -606,7 +649,11 @@ async function runSolve() {
     const resp = await fetch('/api/solve', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
     });
-    STATE = await resp.json();
+    const data = await resp.json();
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || `HTTP ${resp.status}`);
+    }
+    STATE = data;
     const k = STATE.kpis;
     document.getElementById('kCost').textContent = k.cost_per_kg ? `${k.cost_per_kg.toFixed(0)} ₽` : '—';
     document.getElementById('kNet').textContent = `${(k.net_benefit_rub/1000).toFixed(1)}k ₽`;
@@ -615,9 +662,13 @@ async function runSolve() {
     document.getElementById('kRoutes').textContent = `${k.total_routes} / ${k.total_charges}`;
     document.getElementById('kTime').textContent = `${k.runtime_ms.toFixed(0)} мс`;
     document.getElementById('kFeas').className = k.energy_feasible_pct >= 99.9 ? 'v' : 'v warn';
+    setStatus(`Расчёт готов (${k.total_routes} рейсов, ${k.runtime_ms.toFixed(0)} мс)`);
     renderMap();
     renderTables();
     renderOfflineDrawer();
+  } catch (err) {
+    setStatus(`Ошибка: ${err.message}`, true);
+    console.error(err);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Пересчитать ALNS';
@@ -708,7 +759,7 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _send_json(self, code: int, obj: Any) -> None:
-        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        raw = json.dumps(_sanitize_json(obj), ensure_ascii=False, allow_nan=False).encode("utf-8")
         self._send_bytes(code, "application/json; charset=utf-8", raw)
 
     def _serve_safe_file(self, base_dir: Path, rel_name: str) -> None:
