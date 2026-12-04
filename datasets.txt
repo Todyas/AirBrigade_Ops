@@ -1,0 +1,20 @@
+Вы спрашивали про датасеты
+
+
+Населенные пункты, координаты и численность населения, готовый CSV:
+https://github.com/NickyX3/russia_settlements/blob/main/settlements.csv
+
+Геоданные Дальнего Востока:
+https://download.geofabrik.de/russia/far-eastern-fed-district.html
+
+Исторические погодные данные:
+https://open-meteo.com/en/docs/historical-weather-api
+
+Реальные направления беспилотных перевозок в Якутии:
+https://ysia.ru/yakutiya-pobedila-v-konkurse-mintransa-na-pilotnyj-proekt-bespilotnoj-dostavki/
+
+Исследование транспортной доступности Якутии с расчетами и методологией:
+https://transins.ru/infrastruktura/polovina-yakutii-za-rekoy-u-499-tys-zhiteley-net-kruglogodichnoy-dorogi-do-stolicy/
+
+Статистика уже выполненных беспилотных перевозок:
+https://www.cnews.ru/news/line/2026-07-14_v_yakutii_bespilotniki_vypolnili
