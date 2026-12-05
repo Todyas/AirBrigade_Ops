@@ -520,7 +520,7 @@ def _render_demo_html() -> str:
       <select id="fleetSelect" autocomplete="off">
         <option value="pilot_sm">Парк пилота 2027 (S=6, M=6, L=0)</option>
         <option value="full_sml">Полный парк (S=6, M=6, L=3)</option>
-        <option value="dex_aero">DEX AERO (18×TFM-15-8E [8к/ч] + 2×T-300-8E [24к/ч])</option>
+        <option value="dex_aero">DEX AERO (18×TFM-15-8E [18к/ч] + 2×T-300-8E [45к/ч])</option>
       </select>
       <select id="depotsSelect">
         <option value="pilot_2_depots">2 базы: Якутск + Покровск (ЦРБ)</option>

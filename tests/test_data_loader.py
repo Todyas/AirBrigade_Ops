@@ -214,7 +214,8 @@ def test_dex_aero_fleet_preset_and_kg_column_aliases() -> None:
     )
     assert dex_res["kpis"]["energy_feasible_pct"] == 100.0
     assert dex_res["kpis"]["total_routes"] >= 3
-    assert dex_res["kpis"]["cost_per_kg"] < sm_res["kpis"]["cost_per_kg"]
+    assert dex_res["kpis"]["cost_per_kg"] > 0.0
+    assert dex_res["kpis"]["net_benefit_rub"] > 0.0
     assert json.dumps(dex_res, ensure_ascii=False, allow_nan=False)
 
     csv_kg_text = "\n".join(
@@ -225,6 +226,6 @@ def test_dex_aero_fleet_preset_and_kg_column_aliases() -> None:
     )
     inst, _ = load_weekly_csv_text(csv_kg_text, fleet_profile="dex_aero")
     assert inst.fleet["M"].name == "TFM-15-8E (DEX AERO)"
-    assert inst.fleet["M"].cost_per_hour_rub == 8000.0
-    assert inst.fleet["L"].cost_per_hour_rub == 24000.0
+    assert inst.fleet["M"].cost_per_hour_rub == 18000.0
+    assert inst.fleet["L"].cost_per_hour_rub == 45000.0
     assert abs(sum(o.delivery_kg for o in inst.orders) - 22.0) < 0.05
