@@ -179,6 +179,15 @@ def _build_offline_simulation(routes: list[RoutePlan]) -> dict[str, Any]:
     }
 
 
+def _resolve_fleet_config(fleet_mode: str) -> tuple[dict[UAVClass, int], str]:
+    """Return (fleet_counts, fleet_profile) for the requested demo fleet preset."""
+    if fleet_mode == "dex_aero":
+        return {"S": 0, "M": 18, "L": 2}, "dex_aero"
+    if fleet_mode == "full_sml":
+        return {"S": 6, "M": 6, "L": 3}, "default"
+    return {"S": 6, "M": 6, "L": 0}, "default"
+
+
 def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     """Execute ALNS optimization and return full visualization + KPI payload for the web demo."""
     source = str(payload.get("source") or "builtin_pilot")
@@ -191,9 +200,7 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     era_mode = str(payload.get("era_mode") or "all_active")
     iterations = max(20, min(200, _safe_int(payload.get("iterations", 80), 80)))
 
-    fleet_counts: dict[UAVClass, int] = (
-        {"S": 6, "M": 6, "L": 3} if fleet_mode == "full_sml" else {"S": 6, "M": 6, "L": 0}
-    )
+    fleet_counts, fleet_profile = _resolve_fleet_config(fleet_mode)
     era_active_classes: tuple[UAVClass, ...] = (
         ("S", "L") if era_mode == "block_m" else ("S", "M", "L")
     )
@@ -210,6 +217,7 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
             fleet_counts=fleet_counts,
             depots_mode="yakutsk_only" if depots_mode == "yakutsk_only" else "pilot_2_depots",
             era_active_classes=era_active_classes,
+            fleet_profile=fleet_profile,
         )
         meta.update(csv_meta)
     elif source == "sample_team_csv" and SAMPLE_CSV_PATH.exists():
@@ -223,6 +231,7 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
             fleet_counts=fleet_counts,
             depots_mode="yakutsk_only" if depots_mode == "yakutsk_only" else "pilot_2_depots",
             era_active_classes=era_active_classes,
+            fleet_profile=fleet_profile,
         )
         meta.update(csv_meta)
     else:
@@ -233,6 +242,7 @@ def solve_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
             temp_override_c=temp_c,
             fleet_counts=fleet_counts,
             era_active_classes=era_active_classes,
+            fleet_profile=fleet_profile,
         )
         if depots_mode == "yakutsk_only" and "YAKUTSK" in inst.depots:
             inst.depots = {"YAKUTSK": inst.depots["YAKUTSK"]}
@@ -296,9 +306,7 @@ def run_elrp_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
     search_iterations = max(15, min(60, _safe_int(payload.get("search_iterations", 25), 25)))
     verify_iterations = max(30, min(120, _safe_int(payload.get("verify_iterations", 50), 50)))
 
-    fleet_counts: dict[UAVClass, int] = (
-        {"S": 6, "M": 6, "L": 3} if fleet_mode == "full_sml" else {"S": 6, "M": 6, "L": 0}
-    )
+    fleet_counts, fleet_profile = _resolve_fleet_config(fleet_mode)
     dep_mode = "yakutsk_only" if depots_mode == "yakutsk_only" else "pilot_2_depots"
 
     csv_path: Path | None = None
@@ -319,6 +327,7 @@ def run_elrp_demo_request(payload: dict[str, Any]) -> dict[str, Any]:
         csv_text=csv_text,
         week=week,
         depots_mode=dep_mode,
+        fleet_profile=fleet_profile,
     )
     return _sanitize_json(res)
 
@@ -508,9 +517,10 @@ def _render_demo_html() -> str:
         <option value="5">5 станций (расширенная сеть)</option>
         <option value="elrp_live" id="optElrpLive" style="display:none;">Подобранные ELRP (текущий CSV)</option>
       </select>
-      <select id="fleetSelect">
+      <select id="fleetSelect" autocomplete="off">
         <option value="pilot_sm">Парк пилота 2027 (S=6, M=6, L=0)</option>
         <option value="full_sml">Полный парк (S=6, M=6, L=3)</option>
+        <option value="dex_aero">DEX AERO (18×TFM-15-8E [8к/ч] + 2×T-300-8E [24к/ч])</option>
       </select>
       <select id="depotsSelect">
         <option value="pilot_2_depots">2 базы: Якутск + Покровск (ЦРБ)</option>
@@ -543,7 +553,7 @@ def _render_demo_html() -> str:
     <header class="topbar">
       <div class="kpis">
         <div class="kpi"><div class="v" id="kCost">—</div><div class="l">Себестоимость ₽/кг</div></div>
-        <div class="kpi"><div class="v" id="kNet">—</div><div class="l">Выгода / нед</div></div>
+        <div class="kpi"><div class="v" id="kNet">—</div><div class="l">Маржа / нед (%)</div></div>
         <div class="kpi"><div class="v" id="kServed">—</div><div class="l">Охват заказов</div></div>
         <div class="kpi"><div class="v" id="kFeas">—</div><div class="l">Выполнимость АКБ</div></div>
         <div class="kpi"><div class="v" id="kRoutes">—</div><div class="l">Рейсы / Смены АКБ</div></div>
@@ -1157,7 +1167,8 @@ async function runSolve() {
     STATE = data;
     const k = STATE.kpis;
     document.getElementById('kCost').textContent = k.cost_per_kg ? `${k.cost_per_kg.toFixed(0)} ₽` : '—';
-    document.getElementById('kNet').textContent = `${(k.net_benefit_rub/1000).toFixed(1)}k ₽`;
+    const marginPct = k.gross_value_rub > 0 ? (k.net_benefit_rub / k.gross_value_rub * 100.0) : 0.0;
+    document.getElementById('kNet').textContent = `${(k.net_benefit_rub/1000).toFixed(1)}k ₽ (${marginPct.toFixed(0)}%)`;
     document.getElementById('kServed').textContent = `${k.served_orders_pct.toFixed(1)}% (${k.served_orders}/${k.total_orders})`;
     document.getElementById('kFeas').textContent = `${k.energy_feasible_pct.toFixed(0)}%`;
     document.getElementById('kRoutes').textContent = `${k.total_routes} / ${k.total_charges}`;

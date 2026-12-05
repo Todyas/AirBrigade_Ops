@@ -27,9 +27,11 @@ from .physics import haversine_km
 from .solver_alns import ALNSSolver
 from .synthetic_data import (
     _SETTLEMENT_SPECS,
+    DEX_AERO_FLEET_COUNTS,
     YAKUTIA_CHARGERS,
     YAKUTIA_DEPOTS,
     build_default_fleet,
+    build_dex_aero_fleet,
     get_season_weather,
 )
 
@@ -317,6 +319,7 @@ def load_weekly_df(
     era_check_required: bool = True,
     era_active_classes: Sequence[UAVClass] = ("S", "M", "L"),
     seed: int = 42,
+    fleet_profile: str = "default",
 ) -> tuple[ProblemInstance, dict[str, Any]]:
     """Build a region-agnostic ProblemInstance from a team weekly CSV DataFrame."""
     work = df.copy()
@@ -329,6 +332,16 @@ def load_weekly_df(
         rename_map["lat"] = "latitude"
     if "longitude" not in work.columns and "lon" in work.columns:
         rename_map["lon"] = "longitude"
+    for base_col in (
+        "delivery_parcels",
+        "delivery_medical",
+        "delivery_valuables",
+        "return_parcels",
+        "return_medical",
+        "return_valuables",
+    ):
+        if base_col not in work.columns and f"{base_col}_kg" in work.columns:
+            rename_map[f"{base_col}_kg"] = base_col
     if rename_map:
         work = work.rename(columns=rename_map)
 
@@ -452,9 +465,14 @@ def load_weekly_df(
                 order_seq += 1
 
     chargers = _configure_chargers(nodes, num_chargers, use_elrp_stations, elrp_json_path)
-    fleet = build_default_fleet(era_active_classes=era_active_classes)
+    if fleet_profile == "dex_aero":
+        fleet = build_dex_aero_fleet(era_active_classes=era_active_classes)
+        default_counts = dict(DEX_AERO_FLEET_COUNTS)
+    else:
+        fleet = build_default_fleet(era_active_classes=era_active_classes)
+        default_counts = {"S": 6, "M": 6, "L": 0}
     weather = get_season_weather(season_mode=inferred_season, temp_override_c=temp_override_c)
-    f_counts = dict(fleet_counts) if fleet_counts is not None else {"S": 6, "M": 6, "L": 0}
+    f_counts = dict(fleet_counts) if fleet_counts is not None else default_counts
 
     instance = ProblemInstance(
         nodes=nodes,

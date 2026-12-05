@@ -192,3 +192,39 @@ def test_solve_demo_request_and_http_roundtrip() -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_dex_aero_fleet_preset_and_kg_column_aliases() -> None:
+    """DEX AERO fleet preset solves cleanly and *_kg CSV column suffixes are normalized."""
+    sm_res = solve_demo_request(
+        {
+            "source": "builtin_pilot",
+            "fleet_mode": "pilot_sm",
+            "num_chargers": 3,
+            "iterations": 30,
+        }
+    )
+    dex_res = solve_demo_request(
+        {
+            "source": "builtin_pilot",
+            "fleet_mode": "dex_aero",
+            "num_chargers": 3,
+            "iterations": 30,
+        }
+    )
+    assert dex_res["kpis"]["energy_feasible_pct"] == 100.0
+    assert dex_res["kpis"]["total_routes"] >= 3
+    assert dex_res["kpis"]["cost_per_kg"] < sm_res["kpis"]["cost_per_kg"]
+    assert json.dumps(dex_res, ensure_ascii=False, allow_nan=False)
+
+    csv_kg_text = "\n".join(
+        [
+            "settlement,latitude,longitude,week,week_start,week_end,delivery_parcels_kg,delivery_medical_kg,delivery_valuables_kg,return_parcels_kg,return_medical_kg,return_valuables_kg",
+            "Майя,61.7372,130.2811,16,2027-04-19,2027-04-25,18.0,4.0,0.0,5.0,1.0,2.0",
+        ]
+    )
+    inst, _ = load_weekly_csv_text(csv_kg_text, fleet_profile="dex_aero")
+    assert inst.fleet["M"].name == "TFM-15-8E (DEX AERO)"
+    assert inst.fleet["M"].cost_per_hour_rub == 8000.0
+    assert inst.fleet["L"].cost_per_hour_rub == 24000.0
+    assert abs(sum(o.delivery_kg for o in inst.orders) - 22.0) < 0.05

@@ -20,7 +20,7 @@ from plotly.subplots import make_subplots
 from .models import Charger, ProblemInstance, UAVClass
 from .physics import GeoCache, haversine_km
 from .solver_alns import ALNSSolver
-from .synthetic_data import generate_yakutia_instance
+from .synthetic_data import DEX_AERO_FLEET_COUNTS, generate_yakutia_instance
 
 REPORTS_DIR = Path("reports")
 CHARTS_DIR = REPORTS_DIR / "charts"
@@ -130,6 +130,7 @@ def _build_elrp_season_templates(
     max_radius_km: float = 220.0,
     max_settlements: int = 60,
     season_weights: Sequence[tuple[str, float, float]] = _SEASON_WEIGHTS,
+    fleet_profile: str = "default",
 ) -> tuple[list[tuple[str, float, float, ProblemInstance]], ProblemInstance, dict[str, Any]]:
     """Build per-season ProblemInstance templates from either built-in synthetic data or a weekly CSV."""
     templates: list[tuple[str, float, float, ProblemInstance]] = []
@@ -142,6 +143,7 @@ def _build_elrp_season_templates(
                 num_chargers=0,
                 temp_override_c=temp_c,
                 fleet_counts=dict(fleet_counts),
+                fleet_profile=fleet_profile,
             )
             if depots_mode == "yakutsk_only" and "YAKUTSK" in inst.depots:
                 inst.depots = {"YAKUTSK": inst.depots["YAKUTSK"]}
@@ -190,6 +192,7 @@ def _build_elrp_season_templates(
             max_radius_km=max_radius_km,
             max_settlements=max_settlements,
             seed=seed,
+            fleet_profile=fleet_profile,
         )
         templates.append((season_mode, temp_c, weight, inst))
         weeks_used[season_mode] = picked_week
@@ -301,10 +304,15 @@ def optimize_charger_placement(
     max_chunk_kg: float = 20.0,
     max_radius_km: float = 220.0,
     max_settlements: int = 60,
+    fleet_profile: str = "default",
 ) -> dict[str, Any]:
     """Run Greedy Forward Selection ELRP over LTE-enabled settlements (synthetic or team CSV)."""
     if fleet_counts is None:
-        fleet_counts = {"S": 6, "M": 6, "L": 0}
+        fleet_counts = (
+            dict(DEX_AERO_FLEET_COUNTS)
+            if fleet_profile == "dex_aero"
+            else {"S": 6, "M": 6, "L": 0}
+        )
 
     templates, base_inst, source_info = _build_elrp_season_templates(
         seed=seed,
@@ -316,6 +324,7 @@ def optimize_charger_placement(
         max_chunk_kg=max_chunk_kg,
         max_radius_km=max_radius_km,
         max_settlements=max_settlements,
+        fleet_profile=fleet_profile,
     )
     ranked_candidates = score_candidate_sites(base_inst)
     pool = ranked_candidates[:top_m]
@@ -623,13 +632,17 @@ def main() -> None:
     parser.add_argument("--search-iters", type=int, default=45)
     parser.add_argument("--verify-iters", type=int, default=120)
     parser.add_argument("--depots", choices=["pilot_2_depots", "yakutsk_only"], default="pilot_2_depots")
-    parser.add_argument("--fleet", choices=["pilot_sm", "full_sml"], default="pilot_sm")
+    parser.add_argument("--fleet", choices=["pilot_sm", "full_sml", "dex_aero"], default="pilot_sm")
     parser.add_argument("--out-dir", default=str(REPORTS_DIR))
     args = parser.parse_args()
 
-    fleet_counts: dict[UAVClass, int] = (
-        {"S": 6, "M": 6, "L": 3} if args.fleet == "full_sml" else {"S": 6, "M": 6, "L": 0}
-    )
+    fleet_profile = "dex_aero" if args.fleet == "dex_aero" else "default"
+    if args.fleet == "dex_aero":
+        fleet_counts: dict[UAVClass, int] = dict(DEX_AERO_FLEET_COUNTS)
+    elif args.fleet == "full_sml":
+        fleet_counts = {"S": 6, "M": 6, "L": 3}
+    else:
+        fleet_counts = {"S": 6, "M": 6, "L": 0}
     payload = optimize_charger_placement(
         seed=42,
         max_stations=args.max_stations,
@@ -640,6 +653,7 @@ def main() -> None:
         csv_path=args.csv,
         week=args.week,
         depots_mode=args.depots,
+        fleet_profile=fleet_profile,
     )
     _save_elrp_outputs(payload, out_dir=Path(args.out_dir))
     print(f"\n=== DATA SOURCE: {payload['data_source']} ===")

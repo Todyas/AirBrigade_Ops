@@ -94,6 +94,62 @@ def build_default_fleet(
     }
 
 
+DEX_AERO_FLEET_COUNTS: dict[UAVClass, int] = {"S": 0, "M": 18, "L": 2}
+
+
+def build_dex_aero_fleet(
+    era_active_classes: Sequence[UAVClass] = ("S", "M", "L"),
+) -> dict[UAVClass, UAVType]:
+    """Return DEX AERO fleet profile: 18x TFM-15-8E (M) + 2x T-300-8E (L)."""
+    active = set(era_active_classes)
+    return {
+        "M": UAVType(
+            uav_class="M",
+            name="TFM-15-8E (DEX AERO)",
+            max_payload_kg=15.0,
+            max_volume_l=60.0,
+            empty_mass_kg=65.0,
+            cruise_speed_kmh=140.0,
+            battery_kwh=9.3,
+            base_power_kw=1.20,
+            mass_power_coeff=0.050,
+            min_temp_c=-40.0,
+            max_wind_ms=13.0,
+            max_gust_ms=16.0,
+            icing_tolerant=False,
+            cost_per_hour_rub=8000.0,
+            turnaround_min=15.0,
+            fixed_ops_cost_rub=1500.0,
+            era_cost_per_flight_rub=300.0,
+            era_lk_active=("M" in active),
+            drone_id_enabled=True,
+            service_min_per_stop=4.0,
+        ),
+        "L": UAVType(
+            uav_class="L",
+            name="T-300-8E (DEX AERO)",
+            max_payload_kg=100.0,
+            max_volume_l=800.0,
+            empty_mass_kg=300.0,
+            cruise_speed_kmh=155.0,
+            battery_kwh=36.3,
+            base_power_kw=4.50,
+            mass_power_coeff=0.045,
+            min_temp_c=-40.0,
+            max_wind_ms=15.0,
+            max_gust_ms=18.0,
+            icing_tolerant=True,
+            cost_per_hour_rub=24000.0,
+            turnaround_min=25.0,
+            fixed_ops_cost_rub=3500.0,
+            era_cost_per_flight_rub=400.0,
+            era_lk_active=("L" in active),
+            drone_id_enabled=True,
+            service_min_per_stop=5.0,
+        ),
+    }
+
+
 def get_season_weather(
     season_mode: str = "offseason_ice_drift",
     temp_override_c: float | None = None,
@@ -437,15 +493,20 @@ def generate_yakutia_instance(
     fleet_counts: dict[UAVClass, int] | None = None,
     era_check_required: bool = True,
     era_active_classes: Sequence[UAVClass] = ("S", "M", "L"),
+    fleet_profile: str = "default",
 ) -> ProblemInstance:
     """Build the reproducible 38-settlement Yakutia pilot instance."""
     rng = random.Random(seed)
     nodes, depots, chargers = _build_nodes_and_chargers(num_chargers)
-    fleet = build_default_fleet(era_active_classes=era_active_classes)
+    if fleet_profile == "dex_aero":
+        fleet = build_dex_aero_fleet(era_active_classes=era_active_classes)
+        if fleet_counts is None:
+            fleet_counts = dict(DEX_AERO_FLEET_COUNTS)
+    else:
+        fleet = build_default_fleet(era_active_classes=era_active_classes)
+        if fleet_counts is None:
+            fleet_counts = {"S": 6, "M": 6, "L": 3}
     weather = get_season_weather(season_mode=season_mode, temp_override_c=temp_override_c)
-
-    if fleet_counts is None:
-        fleet_counts = {"S": 6, "M": 6, "L": 3}
 
     customers = [n for n in nodes.values() if n.node_type == "CUSTOMER"]
     orders: list[Order] = []
