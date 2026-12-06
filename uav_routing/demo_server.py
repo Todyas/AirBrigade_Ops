@@ -181,6 +181,10 @@ def _build_offline_simulation(routes: list[RoutePlan]) -> dict[str, Any]:
 
 def _resolve_fleet_config(fleet_mode: str) -> tuple[dict[UAVClass, int], str]:
     """Return (fleet_counts, fleet_profile) for the requested demo fleet preset."""
+    if fleet_mode == "single_drone":
+        return {"S": 0, "M": 0, "L": 1}, "dex_aero"
+    if fleet_mode == "single_drone_m":
+        return {"S": 0, "M": 1, "L": 0}, "dex_aero"
     if fleet_mode == "dex_aero":
         return {"S": 0, "M": 18, "L": 2}, "dex_aero"
     if fleet_mode == "full_sml":
@@ -521,6 +525,8 @@ def _render_demo_html() -> str:
         <option value="pilot_sm">Парк пилота 2027 (S=6, M=6, L=0)</option>
         <option value="full_sml">Полный парк (S=6, M=6, L=3)</option>
         <option value="dex_aero">DEX AERO (18×TFM-15-8E [18к/ч] + 2×T-300-8E [45к/ч])</option>
+        <option value="single_drone">Тест: 1 дрон (1×T-300-8E, 100 кг — чистая карта)</option>
+        <option value="single_drone_m">Тест: 1 дрон (1×TFM-15-8E, 15 кг)</option>
       </select>
       <select id="depotsSelect">
         <option value="pilot_2_depots">2 базы: Якутск + Покровск (ЦРБ)</option>
@@ -544,6 +550,7 @@ def _render_demo_html() -> str:
       <div class="btn-row">
         <button class="btn-sec active" id="btnAll">Все маршруты</button>
         <button class="btn-sec" id="btnPilot">3 пилотных</button>
+        <button class="btn-sec" id="btnSingle">1 маршрут</button>
       </div>
       <button class="btn-sec" id="btnOffline">Лог потери связи (Store-and-Forward)</button>
     </div>
@@ -590,7 +597,7 @@ def _render_demo_html() -> str:
           <div><span class="leg-line" style="background:#10b981;"></span>LTE Online &nbsp; <span class="leg-line" style="background:#f59e0b;"></span>Offline (Store-and-Forward)</div>
         </div>
 
-        <div id="elrpDrawer" class="offline-drawer" style="left:14px; right:auto; bottom:92px; width:470px;"></div>
+        <div id="elrpDrawer" class="offline-drawer" style="left:14px; right:auto; bottom:92px; width:600px; max-width:calc(100% - 28px);"></div>
         <div id="offlineDrawer" class="offline-drawer"></div>
       </div>
 
@@ -624,8 +631,21 @@ def _render_demo_html() -> str:
 
 <script>
 let STATE = null;
-let SHOW_PILOT = false;
+let ROUTE_VIEW = 'all'; // 'all' | 'pilot' | 'single'
 let UPLOADED_CSV_TEXT = null;
+
+function getVisibleArcs() {
+  if (!STATE) return [];
+  if (ROUTE_VIEW === 'pilot') return STATE.arcs_pilot || [];
+  if (ROUTE_VIEW === 'single') {
+    const targetRouteId =
+      (STATE.offline_simulation && STATE.offline_simulation.route_id) ||
+      (STATE.arcs_pilot && STATE.arcs_pilot[0] && STATE.arcs_pilot[0].route_id) ||
+      (STATE.arcs_all && STATE.arcs_all[0] && STATE.arcs_all[0].route_id);
+    return targetRouteId ? (STATE.arcs_all || []).filter(a => a.route_id === targetRouteId) : [];
+  }
+  return STATE.arcs_all || [];
+}
 let CUSTOM_ELRP_STATIONS = null;
 let deckgl = null;
 let leafletMap = null;
@@ -774,7 +794,7 @@ function renderSvgFallbackMap() {
   const showArcs = document.getElementById('chkArcs').checked;
   const showStations = document.getElementById('chkStations').checked;
   const showNodes = document.getElementById('chkNodes').checked;
-  const arcs = SHOW_PILOT ? STATE.arcs_pilot : STATE.arcs_all;
+  const arcs = getVisibleArcs();
   let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;background:#0b1120;">`;
   if (showHex) {
     (STATE.demand || []).forEach(d => {
@@ -841,7 +861,7 @@ function renderLeafletMap() {
   const showArcs = document.getElementById('chkArcs').checked;
   const showStations = document.getElementById('chkStations').checked;
   const showNodes = document.getElementById('chkNodes').checked;
-  const arcs = SHOW_PILOT ? (STATE.arcs_pilot || []) : (STATE.arcs_all || []);
+  const arcs = getVisibleArcs();
   const boundsPts = [];
 
   if (showHex) {
@@ -868,7 +888,7 @@ function renderLeafletMap() {
       const pts = curvedArcLatLngs(a.start_lat, a.start_lon, a.end_lat, a.end_lon, bend);
       L.polyline(pts, {
         color: col,
-        weight: SHOW_PILOT ? 4.5 : 3.0,
+        weight: ROUTE_VIEW === 'single' ? 5.0 : (ROUTE_VIEW === 'pilot' ? 4.5 : 3.0),
         opacity: 0.9,
         dashArray: isOffline ? '8 6' : null
       }).bindTooltip(
@@ -976,7 +996,7 @@ function renderDeck3dMap() {
   const showArcs = document.getElementById('chkArcs').checked;
   const showStations = document.getElementById('chkStations').checked;
   const showNodes = document.getElementById('chkNodes').checked;
-  const arcs = SHOW_PILOT ? STATE.arcs_pilot : STATE.arcs_all;
+  const arcs = getVisibleArcs();
   const layers = [];
 
   if (showHex) {
@@ -1003,7 +1023,7 @@ function renderDeck3dMap() {
       data: arcs,
       pickable: true,
       getHeight: 0.45,
-      getWidth: d => SHOW_PILOT ? 6 : 3.8,
+      getWidth: d => ROUTE_VIEW === 'single' ? 7 : (ROUTE_VIEW === 'pilot' ? 6 : 3.8),
       getSourcePosition: d => [d.start_lon, d.start_lat],
       getTargetPosition: d => [d.end_lon, d.end_lat],
       getSourceColor: d => d.link_state === 'BLIND_OFFLINE' ? [217,119,6,245] : [5,150,105,245],
@@ -1105,21 +1125,56 @@ function renderOfflineDrawer() {
 
 function renderElrpDrawer(elrp) {
   const rec = (elrp.recommended_stations || []).map(s => `#${s.rank} <b>${s.name}</b>`).join(', ');
-  const histRows = (elrp.selection_history || []).map(h => `
+  const hist = elrp.selection_history || [];
+  const histRows = hist.map(h => {
+    const mg = h.marginal_weekly_gain_rub || 0;
+    let deltaCell = '—';
+    if (h.k > 0) {
+      const sign = mg >= 0 ? '+' : '';
+      const cls = mg > 0 ? 'color:#34d399;' : 'color:#94a3b8;';
+      deltaCell = `<span style="${cls}">${sign}${(mg / 1000).toFixed(1)}k ₽</span>`;
+    }
+    let statusCell = `${h.capex_mln_rub}M / ниже OPEX`;
+    if (h.k === 0) {
+      statusCell = '0M / старт без ЗС';
+    } else if (h.incremental_payback_months != null) {
+      statusCell = `${h.capex_mln_rub}M / ${h.incremental_payback_months} мес`;
+    } else if (mg <= 0) {
+      statusCell = `${h.capex_mln_rub}M / нет прироста (+0 ₽)`;
+    } else if (h.opex_breakeven_scale_x != null) {
+      statusCell = `${h.capex_mln_rub}M / выгодно от ${h.opex_breakeven_scale_x}×`;
+    }
+    return `
     <tr>
       <td>${h.k}</td>
       <td>${h.added_name}</td>
       <td>${(h.weighted_net_benefit_rub / 1000).toFixed(1)}k ₽</td>
+      <td>${deltaCell}</td>
       <td>${h.weighted_served_pct.toFixed(1)}%</td>
-      <td>${h.capex_mln_rub}M / ${h.cum_payback_months ?? '—'} мес</td>
-    </tr>`).join('');
+      <td>${statusCell}</td>
+    </tr>`;
+  }).join('');
+
+  const optRow = hist.find(h => h.k === elrp.recommended_k);
+  const investK = elrp.invest_now_k || 0;
+  let summaryLine = '';
+  if (investK === 0 && (elrp.recommended_k || 0) > 0) {
+    summaryLine = `<div style="margin-top:6px; font-size:11px; color:#cbd5e1; line-height:1.35;">
+      <b>Вывод (1× спрос):</b> старт на чистом софте (K=0, CAPEX 0M); точки ${rec} перекрывают OPEX от <b>${optRow?.opex_breakeven_scale_x ?? '—'}×</b> спроса (общ. окуп. сети: ${optRow?.cum_payback_months ?? '—'} мес).
+    </div>`;
+  } else if (investK > 0) {
+    summaryLine = `<div style="margin-top:6px; font-size:11px; color:#34d399; line-height:1.35;">
+      <b>Вывод:</b> выгодно строить K=${investK} (${rec}) — инкрементальный эффект перекрывает OPEX.
+    </div>`;
+  }
+
   const drawer = document.getElementById('elrpDrawer');
   drawer.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <b style="color:#fda4af;">ELRP Оптимум (K* = ${elrp.recommended_k}): ${rec || '—'}</b>
       <button class="btn-sec" style="flex:0; padding:2px 8px;" onclick="document.getElementById('elrpDrawer').classList.remove('open')">×</button>
     </div>
-    <table><thead><tr><th>K</th><th>Добавлена</th><th>Выгода/нед</th><th>Охват</th><th>CAPEX / Окупаемость</th></tr></thead><tbody>${histRows}</tbody></table>`;
+    <table><thead><tr><th>K</th><th>Станция</th><th>Выгода/нед</th><th>Δ от ЗС/нед</th><th>Охват</th><th>CAPEX / Инкрем. статус</th></tr></thead><tbody>${histRows}</tbody></table>${summaryLine}`;
   drawer.classList.add('open');
 }
 
@@ -1271,12 +1326,16 @@ document.getElementById('csvUpload').addEventListener('change', async e => {
 document.getElementById('runBtn').addEventListener('click', runSolve);
 document.getElementById('elrpBtn').addEventListener('click', runElrpPlacement);
 ['chkHex','chkArcs','chkStations','chkNodes'].forEach(id => document.getElementById(id).addEventListener('change', renderMap));
-document.getElementById('btnAll').addEventListener('click', () => {
-  SHOW_PILOT = false; document.getElementById('btnAll').classList.add('active'); document.getElementById('btnPilot').classList.remove('active'); renderMap();
-});
-document.getElementById('btnPilot').addEventListener('click', () => {
-  SHOW_PILOT = true; document.getElementById('btnPilot').classList.add('active'); document.getElementById('btnAll').classList.remove('active'); renderMap();
-});
+function setRouteView(mode) {
+  ROUTE_VIEW = mode;
+  document.getElementById('btnAll').classList.toggle('active', mode === 'all');
+  document.getElementById('btnPilot').classList.toggle('active', mode === 'pilot');
+  document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
+  renderMap();
+}
+document.getElementById('btnAll').addEventListener('click', () => setRouteView('all'));
+document.getElementById('btnPilot').addEventListener('click', () => setRouteView('pilot'));
+document.getElementById('btnSingle').addEventListener('click', () => setRouteView('single'));
 document.getElementById('btnOffline').addEventListener('click', () => {
   document.getElementById('offlineDrawer').classList.toggle('open');
 });

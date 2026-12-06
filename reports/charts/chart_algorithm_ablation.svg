@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 445" width="1240" height="445" font-family="Aptos, Inter, Liberation Sans, sans-serif">
+  <defs>
+    <linearGradient id="heroBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#006DB4"/>
+      <stop offset="100%" stop-color="#0A4F8A"/>
+    </linearGradient>
+    <linearGradient id="blueBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B96CE"/>
+      <stop offset="100%" stop-color="#1E75B3"/>
+    </linearGradient>
+    <linearGradient id="slateBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9EB7C9"/>
+      <stop offset="100%" stop-color="#7E9CB2"/>
+    </linearGradient>
+    <linearGradient id="warnBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E58B84"/>
+      <stop offset="100%" stop-color="#C9584F"/>
+    </linearGradient>
+    <linearGradient id="scaleBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D6EAF4"/>
+      <stop offset="100%" stop-color="#B5D8EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Grid Lines (y_base = 322, scale = 212 / 6045) -->
+  <line x1="68" y1="112" x2="1216" y2="112" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="68" y1="182" x2="1216" y2="182" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="68" y1="252" x2="1216" y2="252" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="68" y1="287" x2="1216" y2="287" stroke="#0E7A4E" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <line x1="68" y1="322" x2="1216" y2="322" stroke="#C3DCE9" stroke-width="1.6"/>
+
+  <!-- Y-Axis Labels -->
+  <text x="58" y="116" text-anchor="end" font-size="11.5" fill="#7690A4">6 000</text>
+  <text x="58" y="186" text-anchor="end" font-size="11.5" fill="#7690A4">4 000</text>
+  <text x="58" y="256" text-anchor="end" font-size="11.5" fill="#7690A4">2 000</text>
+  <text x="58" y="291" text-anchor="end" font-size="11.5" font-weight="700" fill="#0E7A4E">1 000</text>
+  <text x="58" y="326" text-anchor="end" font-size="11.5" fill="#7690A4">0 ₽/кг</text>
+
+  <!-- Threshold Legend -->
+  <rect x="1044" y="22" width="172" height="26" rx="13" fill="#E6F6EE" stroke="#A7DEC2" stroke-width="1"/>
+  <text x="1130" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#0E7A4E">--- порог 1 000 ₽/кг</text>
+
+  <!-- Step 1: Маятники (cx=152, bar x=110..194, w=84, h=212, y=110) -->
+  <rect x="110" y="110" width="84" height="212" rx="6" fill="url(#slateBarGrad)"/>
+  <text x="152" y="95" text-anchor="middle" font-size="18" font-weight="700" fill="#496579">6 045 ₽/кг</text>
+  <rect x="118" y="54" width="68" height="22" rx="11" fill="#F2F6F9" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="152" y="69" text-anchor="middle" font-size="10.5" font-weight="700" fill="#576D80">БАЗА</text>
+
+  <!-- Step 2: + Сборный груз (cx=348, bar x=306..390, w=84, h=182, y=140) -->
+  <rect x="306" y="140" width="84" height="182" rx="6" fill="url(#warnBarGrad)"/>
+  <text x="348" y="125" text-anchor="middle" font-size="18" font-weight="700" fill="#B03025">5 182 ₽/кг</text>
+  <rect x="277" y="84" width="142" height="22" rx="11" fill="#FDEDEC" stroke="#E5A29D" stroke-width="1"/>
+  <text x="348" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B03025">⚠ 67% срывов АКБ</text>
+
+  <!-- Step 3: + Кольца ALNS (cx=544, bar x=502..586, w=84, h=73, y=249) -->
+  <rect x="502" y="249" width="84" height="73" rx="6" fill="url(#blueBarGrad)"/>
+  <text x="544" y="234" text-anchor="middle" font-size="18" font-weight="700" fill="#103569">2 074 ₽/кг</text>
+  <rect x="491" y="193" width="106" height="22" rx="11" fill="#EAF5FB" stroke="#B4D7EC" stroke-width="1"/>
+  <text x="544" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4">100% по АКБ</text>
+
+  <!-- Step 4: + Backhaul (cx=740, bar x=698..782, w=84, h=55, y=267) -->
+  <rect x="698" y="267" width="84" height="55" rx="6" fill="url(#blueBarGrad)"/>
+  <text x="740" y="252" text-anchor="middle" font-size="18" font-weight="700" fill="#103569">1 572 ₽/кг</text>
+  <rect x="694" y="211" width="92" height="22" rx="11" fill="#EAF5FB" stroke="#B4D7EC" stroke-width="1"/>
+  <text x="740" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4">LF 62,5%</text>
+
+  <!-- Step 5: + Prize-Collecting K=0 (cx=936, bar x=894..978, w=84, h=33, y=289) -->
+  <rect x="890" y="285" width="92" height="41" rx="8" fill="none" stroke="#006DB4" stroke-width="2" opacity="0.25"/>
+  <rect x="894" y="289" width="84" height="33" rx="6" fill="url(#heroBarGrad)"/>
+  <text x="936" y="268" text-anchor="middle" font-size="19.5" font-weight="700" fill="#006DB4">949 ₽/кг</text>
+  <rect x="864" y="227" width="144" height="22" rx="11" fill="#0E7A4E"/>
+  <text x="936" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">★ ×6,4 дешевле базы</text>
+
+  <!-- Step 6: + ELRP K=2 (cx=1132, bar x=1090..1174, w=84, h=37, y=285) -->
+  <rect x="1090" y="285" width="84" height="37" rx="6" fill="url(#scaleBarGrad)" stroke="#006DB4" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="1132" y="267" text-anchor="middle" font-size="18" font-weight="700" fill="#103569">1 067 ₽/кг</text>
+  <rect x="1065" y="226" width="134" height="22" rx="11" fill="#EAF5FB" stroke="#67B1DE" stroke-width="1"/>
+  <text x="1132" y="241" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4">+5,2 п.п. охват сёл</text>
+
+  <!-- Inter-bar Step Delta Pills (centered in 112px gaps: cx = 250, 446, 642, 838, 1034) -->
+  <rect x="222" y="170" width="56" height="22" rx="11" fill="#F2F6F9" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="250" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#496579">−14%</text>
+
+  <rect x="418" y="206" width="56" height="22" rx="11" fill="#006DB4"/>
+  <text x="446" y="221" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−60%</text>
+
+  <rect x="614" y="266" width="56" height="22" rx="11" fill="#EAF5FB" stroke="#67B1DE" stroke-width="1"/>
+  <text x="642" y="281" text-anchor="middle" font-size="11" font-weight="700" fill="#006DB4">−24%</text>
+
+  <rect x="810" y="292" width="56" height="22" rx="11" fill="#0E7A4E"/>
+  <text x="838" y="307" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−40%</text>
+
+  <rect x="1003" y="292" width="62" height="22" rx="11" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="1034" y="307" text-anchor="middle" font-size="10" font-weight="700" fill="#496579">+0,4М ₽*</text>
+
+  <!-- X-Axis Clean Labels (generous vertical margin from axis line) -->
+  <text x="152" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#103569">01. Маятники</text>
+  <text x="152" y="377" text-anchor="middle" font-size="11" fill="#496579">без попутных грузов</text>
+  <text x="152" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B03025">−37,2М ₽/год</text>
+
+  <text x="348" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#103569">02. + Сборный груз</text>
+  <text x="348" y="377" text-anchor="middle" font-size="11" fill="#496579">жадный (без физики)</text>
+  <text x="348" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B03025">−27,8М ₽/год</text>
+
+  <text x="544" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#103569">03. + Кольца ALNS</text>
+  <text x="544" y="377" text-anchor="middle" font-size="11" fill="#496579">физика + Heavy-First</text>
+  <text x="544" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0E7A4E">+4,38М ₽/год</text>
+
+  <text x="740" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#103569">04. + Backhaul</text>
+  <text x="740" y="377" text-anchor="middle" font-size="11" fill="#496579">обратный груз</text>
+  <text x="740" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0E7A4E">+8,16М ₽/год</text>
+
+  <rect x="853" y="336" width="166" height="72" rx="9" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.5"/>
+  <text x="936" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#006DB4">05. + Prize-Collecting</text>
+  <text x="936" y="377" text-anchor="middle" font-size="11" font-weight="700" fill="#103569">Старт K=0 (CAPEX 0 ₽)</text>
+  <text x="936" y="397" text-anchor="middle" font-size="12" font-weight="700" fill="#0E7A4E">+13,15М ₽/год</text>
+
+  <rect x="1049" y="336" width="166" height="72" rx="9" fill="#F7FAFC" stroke="#67B1DE" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="1132" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#103569">06. + ELRP (2 ЗС)</text>
+  <text x="1132" y="377" text-anchor="middle" font-size="11" fill="#496579">гейт от 2,4× спроса</text>
+  <text x="1132" y="397" text-anchor="middle" font-size="11.5" font-weight="700" fill="#006DB4">+13,56М* ₽/год</text>
+
+  <text x="1216" y="432" text-anchor="end" font-size="10.5" fill="#7690A4">*до OPEX ЗС 3,6М/год • 52 нед. (+16/−10/−20 °C), гетерогенный флот (15/100 кг), seed=42</text>
+</svg>

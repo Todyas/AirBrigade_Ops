@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 408" width="1200" height="408" font-family="Aptos, Inter, Liberation Sans, DejaVu Sans, sans-serif">
+  <defs>
+    <clipPath id="clip-w1"><rect x="14" y="66" width="572" height="324" rx="16"/></clipPath>
+    <clipPath id="clip-w2"><rect x="614" y="66" width="572" height="324" rx="16"/></clipPath>
+  </defs>
+
+  <!-- Верхняя контекстная плашка -->
+  <rect x="14" y="10" width="1172" height="40" rx="10" fill="#EDF5FB" stroke="#C3DCE9" stroke-width="1.2"/>
+  <circle cx="34" cy="30" r="5.5" fill="#006DB4"/>
+  <text x="50" y="35" font-size="14" fill="#103569">Эффект нашего алгоритма: <tspan font-weight="700" fill="#006DB4">ALNS — маршрутизация без постройки зарядных станций</tspan></text>
+  <text x="1166" y="35" text-anchor="end" font-size="13" fill="#576D80">Якутия · 39 сёл · без CAPEX на ЗС</text>
+
+  <!-- Левая карточка (x=14, y=66): Сравнение 1-к-1 на классе S (до 10 кг) -->
+  <rect x="14" y="70" width="572" height="324" rx="16" fill="#103569" opacity="0.06"/>
+  <rect x="14" y="66" width="572" height="324" rx="16" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.6"/>
+  <rect x="14" y="66" width="572" height="7" fill="#006DB4" clip-path="url(#clip-w1)"/>
+  <text x="42" y="106" font-size="16.5" font-weight="700" fill="#103569">ДОСТАВКА ЗА 7 МЕСЯЦЕВ · КЛАСС S (ДО 10 КГ)</text>
+
+  <!-- Верхний ряд формулы: БЫЛО (факт ЯСИА) -->
+  <rect x="40" y="120" width="216" height="22" rx="11" fill="#E9EFF4"/>
+  <text x="148" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#576D80">БЫЛО · факт ЯСИА (до 10 кг)</text>
+
+  <rect x="40" y="146" width="520" height="58" rx="10" fill="#EDF2F7"/>
+  <text x="122" y="175" text-anchor="middle" font-size="24" font-weight="700" fill="#647B8F">668,5 кг</text>
+  <text x="122" y="194" text-anchor="middle" font-size="11" fill="#647B8F">груза перевезено</text>
+  <text x="208" y="179" text-anchor="middle" font-size="24" font-weight="700" fill="#9EB2C2">/</text>
+  <text x="264" y="175" text-anchor="middle" font-size="24" font-weight="700" fill="#647B8F">288</text>
+  <text x="264" y="194" text-anchor="middle" font-size="11" fill="#647B8F">полётов</text>
+  <text x="324" y="179" text-anchor="middle" font-size="24" font-weight="700" fill="#9EB2C2">=</text>
+  <text x="446" y="175" text-anchor="middle" font-size="26" font-weight="700" fill="#B03025">~2,3 кг</text>
+  <text x="446" y="194" text-anchor="middle" font-size="11" fill="#647B8F">полезной нагрузки за рейс</text>
+
+  <!-- Переход к нижнему ряду -->
+  <rect x="40" y="216" width="246" height="24" rx="12" fill="#E6F2FA" stroke="#7EBBE3" stroke-width="1"/>
+  <text x="163" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005A96">ALNS · класс S до 10 кг (без ЗС)</text>
+  <path d="M 440 210 L 452 210 L 452 224 L 461 224 L 446 238 L 431 224 L 440 224 Z" fill="#006DB4"/>
+
+  <!-- Нижний ряд формулы: СТАЛО (ALNS S-only) -->
+  <rect x="40" y="244" width="520" height="68" rx="12" fill="#E6F2FA" stroke="#006DB4" stroke-width="1.4"/>
+  <text x="122" y="278" text-anchor="middle" font-size="27" font-weight="700" fill="#006DB4">834 кг</text>
+  <text x="122" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="#103569">груза перевезено</text>
+  <text x="208" y="283" text-anchor="middle" font-size="26" font-weight="700" fill="#7EBBE3">/</text>
+  <text x="264" y="278" text-anchor="middle" font-size="27" font-weight="700" fill="#006DB4">102</text>
+  <text x="264" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="#103569">полёта</text>
+  <text x="324" y="283" text-anchor="middle" font-size="26" font-weight="700" fill="#7EBBE3">=</text>
+  <text x="446" y="280" text-anchor="middle" font-size="31" font-weight="700" fill="#0E7A4E">8,2 кг</text>
+  <text x="446" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="#103569">полезной нагрузки за рейс</text>
+
+  <rect x="40" y="326" width="520" height="46" rx="23" fill="#0E7A4E"/>
+  <text x="300" y="354" text-anchor="middle" font-size="14.8" font-weight="700" fill="#FFFFFF">★ в 3,5× выше нагрузка на рейс  •  в 2,8× меньше полётов</text>
+
+  <!-- Правая карточка (x=614, y=66): Операционная прибыль в год -->
+  <rect x="614" y="70" width="572" height="324" rx="16" fill="#103569" opacity="0.06"/>
+  <rect x="614" y="66" width="572" height="324" rx="16" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.8"/>
+  <rect x="614" y="66" width="572" height="7" fill="#0E7A4E" clip-path="url(#clip-w2)"/>
+  <text x="642" y="106" font-size="16.5" font-weight="700" fill="#103569">ОПЕРАЦИОННАЯ ПРИБЫЛЬ В ГОД · ПАРК 20 БВС</text>
+
+  <rect x="654" y="142" width="188" height="28" rx="14" fill="#DDEAF3"/>
+  <text x="748" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4B6376">БЫЛО · маятники</text>
+  <text x="748" y="224" text-anchor="middle" font-size="38" font-weight="700" fill="#B03025">+0,52М ₽</text>
+  <text x="748" y="254" text-anchor="middle" font-size="13.5" fill="#647B8F">План −31,3М · 573 срыва АКБ</text>
+
+  <path d="M 856 202 L 884 202 L 884 192 L 904 210 L 884 228 L 884 218 L 856 218 Z" fill="#0E7A4E"/>
+
+  <rect x="916" y="142" width="252" height="28" rx="14" fill="#DFF3EA" stroke="#6BC49B" stroke-width="1.1"/>
+  <text x="1042" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B6640">ALNS · наш алгоритм (без ЗС)</text>
+  <text x="1042" y="226" text-anchor="middle" font-size="45" font-weight="700" fill="#0E7A4E">+13,15М ₽</text>
+  <text x="1042" y="255" text-anchor="middle" font-size="13.5" font-weight="700" fill="#103569">0 срывов по АКБ · 295 вылетов</text>
+
+  <rect x="640" y="326" width="520" height="46" rx="23" fill="#0E7A4E"/>
+  <text x="900" y="354" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Затраты на флот −89% (66,0М → 7,2М ₽) • без постройки ЗС</text>
+</svg>

@@ -35,7 +35,14 @@ def test_elrp_forward_selection_improves_over_zero() -> None:
     assert len(hist) == 3  # k=0, 1, 2
     assert hist[0]["k"] == 0
     assert res["recommended_k"] >= 1
+    assert isinstance(res["invest_now_k"], int)
+    assert res["invest_now_k"] >= 0
     assert len(res["recommended_stations"]) == res["recommended_k"]
+    for row in hist:
+        assert "cum_incremental_weekly_gain_rub" in row
+        assert "incremental_opex_covered" in row
+        assert "opex_breakeven_scale_x" in row
+        assert "payback_24m_scale_x" in row
     best_net = max(h["weighted_net_benefit_rub"] for h in hist[1:])
     assert best_net >= hist[0]["weighted_net_benefit_rub"] - 1e-6
 

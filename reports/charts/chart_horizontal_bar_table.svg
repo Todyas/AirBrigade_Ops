@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 405" width="1160" height="405" font-family="Aptos, Inter, Liberation Sans, sans-serif">
+  <!-- Header Bar -->
+  <rect x="16" y="14" width="1128" height="44" rx="10" fill="#103569"/>
+  <text x="34" y="41" font-size="13.5" font-weight="700" fill="#FFFFFF">Алгоритм</text>
+  <text x="476" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Загрузка бортов (Load Factor, % — больше = лучше)</text>
+  <line x1="744" y1="22" x2="744" y2="50" stroke="#3B679B" stroke-width="1.2"/>
+  <text x="804" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Цена 1 кг</text>
+  <text x="934" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">По АКБ</text>
+  <text x="1072" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Время</text>
+
+  <!-- Row 1: Маятники (Naive) -->
+  <rect x="16" y="68" width="1128" height="62" rx="10" fill="#F7FAFC" stroke="#DCEAF3" stroke-width="1"/>
+  <text x="34" y="96" font-size="14" font-weight="700" fill="#496579">Маятники (Naive)</text>
+  <text x="34" y="114" font-size="11.5" fill="#7690A4">1 заказ = 1 рейс</text>
+
+  <!-- Row 2: Жадная сборка (Greedy) -->
+  <rect x="16" y="138" width="1128" height="62" rx="10" fill="#FDF6F6" stroke="#E8C2BF" stroke-width="1"/>
+  <text x="34" y="166" font-size="14" font-weight="700" fill="#496579">Жадная сборка</text>
+  <text x="34" y="184" font-size="11.5" fill="#B03025">Greedy без физики АКБ</text>
+
+  <!-- Row 3: Муравьиный ИИ (ACO) -->
+  <rect x="16" y="208" width="1128" height="62" rx="10" fill="#F3F8FC" stroke="#8EC2E2" stroke-width="1.3"/>
+  <text x="34" y="236" font-size="14" font-weight="700" fill="#103569">Муравьиный ИИ</text>
+  <text x="34" y="254" font-size="11.5" fill="#006DB4">ACO · Роевой ИИ</text>
+
+  <!-- Row 4: AirBridge Ops (ALNS) - WINNER -->
+  <rect x="16" y="278" width="1128" height="66" rx="10" fill="#EAF5FB" stroke="#006DB4" stroke-width="2"/>
+  <rect x="16" y="278" width="6" height="66" rx="3" fill="#006DB4"/>
+  <text x="34" y="307" font-size="15" font-weight="700" fill="#006DB4">★ AirBridge Ops</text>
+  <text x="34" y="326" font-size="11.5" font-weight="700" fill="#103569">Наш ALNS + физика</text>
+
+  <!-- Vertical Chart Gridlines across all 4 rows (0%=246, 25%=390, BELF26%=396, 50%=534, 75%=678) -->
+  <line x1="246" y1="68" x2="246" y2="348" stroke="#9EB7C9" stroke-width="1.5"/>
+  <line x1="390" y1="68" x2="390" y2="348" stroke="#DCEAF3" stroke-width="1"/>
+  <line x1="534" y1="68" x2="534" y2="348" stroke="#DCEAF3" stroke-width="1"/>
+  <line x1="678" y1="68" x2="678" y2="348" stroke="#DCEAF3" stroke-width="1"/>
+  <line x1="396" y1="68" x2="396" y2="348" stroke="#0E7A4E" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+  <!-- Horizontal Bars (scale = 5.75 px per 1%) -->
+  <!-- Bar 1: 27.3% -> w=157 -->
+  <rect x="246" y="81" width="157" height="36" rx="5" fill="#9EB7C9"/>
+  <text x="413" y="105" font-size="14.5" font-weight="700" fill="#496579">27,3%</text>
+
+  <!-- Bar 2: 49.8% -> w=286 -->
+  <rect x="246" y="151" width="286" height="36" rx="5" fill="#D97A73"/>
+  <text x="542" y="175" font-size="14.5" font-weight="700" fill="#B03025">49,8%</text>
+
+  <!-- Bar 3: 64.5% -> w=371 -->
+  <rect x="246" y="221" width="371" height="36" rx="5" fill="#6F99B8"/>
+  <text x="627" y="245" font-size="15" font-weight="700" fill="#103569">64,5%</text>
+
+  <!-- Bar 4: 73.9% -> w=425 -->
+  <rect x="246" y="292" width="425" height="38" rx="6" fill="#006DB4"/>
+  <text x="681" y="317" font-size="16" font-weight="700" fill="#006DB4">73,9%</text>
+
+  <!-- Mini-Table Separator & Values -->
+  <line x1="744" y1="74" x2="744" y2="338" stroke="#C3DCE9" stroke-width="1"/>
+
+  <!-- Row 1 Table Cells -->
+  <text x="804" y="104" text-anchor="middle" font-size="14.5" font-weight="700" fill="#496579">4 472 ₽</text>
+  <text x="934" y="104" text-anchor="middle" font-size="14.5" font-weight="700" fill="#B03025">71,7%</text>
+  <text x="1072" y="104" text-anchor="middle" font-size="13.5" fill="#7690A4">3 мс</text>
+
+  <!-- Row 2 Table Cells -->
+  <text x="804" y="174" text-anchor="middle" font-size="14.5" font-weight="700" fill="#496579">3 834 ₽</text>
+  <text x="934" y="174" text-anchor="middle" font-size="14.5" font-weight="700" fill="#B03025">33,3% ⚠</text>
+  <text x="1072" y="174" text-anchor="middle" font-size="13.5" fill="#7690A4">3 мс</text>
+
+  <!-- Row 3 Table Cells -->
+  <text x="804" y="244" text-anchor="middle" font-size="15" font-weight="700" fill="#103569">1 001 ₽</text>
+  <text x="934" y="244" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0E7A4E">100%</text>
+  <text x="1072" y="244" text-anchor="middle" font-size="13.5" fill="#496579">1 933 мс</text>
+
+  <!-- Row 4 Table Cells (Winner) -->
+  <text x="804" y="317" text-anchor="middle" font-size="17" font-weight="700" fill="#006DB4">949 ₽</text>
+  <text x="934" y="317" text-anchor="middle" font-size="16" font-weight="700" fill="#0E7A4E">100%</text>
+  <text x="1072" y="317" text-anchor="middle" font-size="15" font-weight="700" fill="#0E7A4E">760 мс (×2,5)</text>
+
+  <!-- X-Axis Ticks under Bar Area -->
+  <text x="246" y="365" text-anchor="middle" font-size="11" fill="#7690A4">0%</text>
+  <text x="396" y="365" text-anchor="middle" font-size="11" font-weight="700" fill="#0E7A4E">BELF 26%</text>
+  <text x="534" y="365" text-anchor="middle" font-size="11" fill="#7690A4">50%</text>
+  <text x="678" y="365" text-anchor="middle" font-size="11" fill="#7690A4">75%</text>
+
+  <!-- Footer Note -->
+  <text x="1144" y="393" text-anchor="end" font-size="11" fill="#7690A4">52 недели (+16/−10/−20 °C), 39 сёл, K=0, seed=42  •  Gap vs Branch-&amp;-Bound = 0,000% (ALNS и ACO)</text>
+</svg>

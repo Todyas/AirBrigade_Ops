@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 696" width="1280" height="696" font-family="Aptos, Inter, Liberation Sans, DejaVu Sans, sans-serif">
+  <!-- Граница программной системы (C4 System Boundary, чистый монохром) -->
+  <rect x="252" y="30" width="750" height="576" rx="18" fill="#FAFAFA" stroke="#737373" stroke-width="1.8" stroke-dasharray="9,6"/>
+  <text x="274" y="588" font-size="13" font-weight="700" fill="#171717">Система планирования БВС  <tspan font-weight="400" fill="#525252">[Software System]</tspan></text>
+
+  <!-- 1. Источники данных (внешние, слева сверху) -->
+  <rect x="24" y="47" width="194" height="84" rx="12" fill="#000000" opacity="0.05"/>
+  <rect x="24" y="44" width="194" height="84" rx="12" fill="#F2F2F2" stroke="#737373" stroke-width="1.6"/>
+  <text x="121" y="75" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">Источники данных</text>
+  <text x="121" y="94" text-anchor="middle" font-size="11.5" fill="#525252">[External]</text>
+  <text x="121" y="114" text-anchor="middle" font-size="12" fill="#404040">CSV · Погода · Узлы</text>
+
+  <!-- 2. Стенд-генератор (под источниками) -->
+  <rect x="24" y="156" width="194" height="76" rx="12" fill="#F5F5F5" stroke="#737373" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="121" y="183" text-anchor="middle" font-size="14.5" font-weight="700" fill="#262626">Стенд-генератор</text>
+  <text x="121" y="201" text-anchor="middle" font-size="11" fill="#666666">[Стенд / Пилот]</text>
+  <text x="121" y="219" text-anchor="middle" font-size="12" fill="#404040">synthetic_data.py</text>
+
+  <!-- 3. Адаптер входа -->
+  <rect x="284" y="65" width="210" height="84" rx="12" fill="#000000" opacity="0.06"/>
+  <rect x="284" y="62" width="210" height="84" rx="12" fill="#FFFFFF" stroke="#171717" stroke-width="2"/>
+  <text x="389" y="93" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">Адаптер входа</text>
+  <text x="389" y="112" text-anchor="middle" font-size="11.5" fill="#525252">[Container · Python]</text>
+  <text x="389" y="132" text-anchor="middle" font-size="12.5" fill="#262626">data_loader.py</text>
+
+  <!-- 4. Ядро расчёта -->
+  <rect x="434" y="195" width="222" height="84" rx="12" fill="#000000" opacity="0.06"/>
+  <rect x="434" y="192" width="222" height="84" rx="12" fill="#FFFFFF" stroke="#171717" stroke-width="2"/>
+  <text x="545" y="223" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">Ядро расчёта</text>
+  <text x="545" y="242" text-anchor="middle" font-size="11.5" fill="#525252">[Container · Python]</text>
+  <text x="545" y="262" text-anchor="middle" font-size="12.5" fill="#262626">models.py · physics.py</text>
+
+  <!-- 5. Алгоритм 2: Подбор ЗС (ELRP, тёмный акцент) -->
+  <rect x="326" y="333" width="226" height="88" rx="12" fill="#000000" opacity="0.10"/>
+  <rect x="326" y="330" width="226" height="88" rx="12" fill="#262626" stroke="#171717" stroke-width="1.5"/>
+  <text x="439" y="362" text-anchor="middle" font-size="15.5" font-weight="700" fill="#FFFFFF">Подбор ЗС · ELRP</text>
+  <text x="439" y="381" text-anchor="middle" font-size="11.5" fill="#D4D4D4">[Алгоритм 2 · Стратег.]</text>
+  <text x="439" y="402" text-anchor="middle" font-size="12.5" fill="#F5F5F5">charger_placement.py</text>
+
+  <!-- 6. Алгоритм 1: Маршрутизатор ALNS (тёмный акцент) -->
+  <rect x="638" y="333" width="226" height="88" rx="12" fill="#000000" opacity="0.10"/>
+  <rect x="638" y="330" width="226" height="88" rx="12" fill="#262626" stroke="#171717" stroke-width="1.5"/>
+  <text x="751" y="362" text-anchor="middle" font-size="15.5" font-weight="700" fill="#FFFFFF">Маршрутизатор ALNS</text>
+  <text x="751" y="381" text-anchor="middle" font-size="11.5" fill="#D4D4D4">[Алгоритм 1 · Операц.]</text>
+  <text x="751" y="402" text-anchor="middle" font-size="12.5" fill="#F5F5F5">solver_alns.py</text>
+
+  <!-- 7. HTTP API сервис -->
+  <rect x="738" y="473" width="232" height="84" rx="12" fill="#000000" opacity="0.06"/>
+  <rect x="738" y="470" width="232" height="84" rx="12" fill="#FFFFFF" stroke="#171717" stroke-width="2"/>
+  <text x="854" y="501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">HTTP API сервис</text>
+  <text x="854" y="520" text-anchor="middle" font-size="11.5" fill="#525252">[Container · REST]</text>
+  <text x="854" y="540" text-anchor="middle" font-size="12.5" fill="#262626">demo_server.py</text>
+
+  <!-- 8. Веб-кабинет -->
+  <rect x="1044" y="473" width="212" height="84" rx="12" fill="#000000" opacity="0.06"/>
+  <rect x="1044" y="470" width="212" height="84" rx="12" fill="#FFFFFF" stroke="#171717" stroke-width="2"/>
+  <text x="1150" y="501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">Веб-кабинет</text>
+  <text x="1150" y="520" text-anchor="middle" font-size="11.5" fill="#525252">[Web UI · Карты]</text>
+  <text x="1150" y="540" text-anchor="middle" font-size="12" fill="#262626">Leaflet · Deck.gl · Kepler</text>
+
+  <!-- 9. Диспетчер (C4 Person, правый низ) -->
+  <rect x="1064" y="617" width="172" height="64" rx="16" fill="#000000" opacity="0.08"/>
+  <rect x="1064" y="614" width="172" height="64" rx="16" fill="#171717"/>
+  <circle cx="1150" cy="604" r="12" fill="#171717" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="1150" y="643" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Диспетчер</text>
+  <text x="1150" y="663" text-anchor="middle" font-size="11.5" fill="#D4D4D4">[Person]</text>
+
+  <!-- Стрелки связей -->
+  <g fill="none" stroke="#404040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 218 86 H 276"/>
+    <path d="M 218 194 H 236 V 126 H 276" stroke-dasharray="5,4"/>
+    <path d="M 389 146 V 234 H 426"/>
+    <path d="M 490 276 V 302 H 439 V 322"/>
+    <path d="M 600 276 V 302 H 751 V 322"/>
+    <path d="M 552 374 H 630"/>
+    <path d="M 786 418 V 462"/>
+    <path d="M 439 418 V 512 H 730"/>
+    <path d="M 970 512 H 1036"/>
+    <path d="M 1150 590 V 562"/>
+  </g>
+
+  <!-- Наконечники стрелок -->
+  <g fill="#404040">
+    <polygon points="284,86 275,81 275,91"/>
+    <polygon points="284,126 275,121 275,131"/>
+    <polygon points="434,234 425,229 425,239"/>
+    <polygon points="439,330 434,321 444,321"/>
+    <polygon points="751,330 746,321 756,321"/>
+    <polygon points="638,374 629,369 629,379"/>
+    <polygon points="786,470 781,461 791,461"/>
+    <polygon points="738,512 729,507 729,517"/>
+    <polygon points="1044,512 1035,507 1035,517"/>
+    <polygon points="1150,554 1145,563 1155,563"/>
+  </g>
+
+  <!-- Короткие подписи на связях -->
+  <rect x="331" y="167" width="116" height="22" rx="11" fill="#FFFFFF" stroke="#A3A3A3" stroke-width="1"/>
+  <text x="389" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#262626">ProblemInstance</text>
+
+  <rect x="559" y="343" width="72" height="22" rx="11" fill="#FFFFFF" stroke="#A3A3A3" stroke-width="1"/>
+  <text x="595" y="358" text-anchor="middle" font-size="11" font-weight="700" fill="#171717">вызывает</text>
+
+  <rect x="744" y="431" width="84" height="22" rx="11" fill="#FFFFFF" stroke="#A3A3A3" stroke-width="1"/>
+  <text x="786" y="446" text-anchor="middle" font-size="11" font-weight="700" fill="#262626">/api/solve</text>
+
+  <rect x="548" y="501" width="80" height="22" rx="11" fill="#FFFFFF" stroke="#A3A3A3" stroke-width="1"/>
+  <text x="588" y="516" text-anchor="middle" font-size="11" font-weight="700" fill="#262626">/api/elrp</text>
+
+  <rect x="982" y="479" width="50" height="22" rx="11" fill="#FFFFFF" stroke="#A3A3A3" stroke-width="1"/>
+  <text x="1007" y="494" text-anchor="middle" font-size="11" font-weight="700" fill="#262626">JSON</text>
+</svg>

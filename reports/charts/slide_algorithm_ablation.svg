@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Aptos, Inter, Liberation Sans, sans-serif">
+  <defs>
+    <linearGradient id="topBarGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#006DB4"/>
+      <stop offset="65%" stop-color="#288ECF"/>
+      <stop offset="100%" stop-color="#67B1DE"/>
+    </linearGradient>
+    <linearGradient id="heroBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#006DB4"/>
+      <stop offset="100%" stop-color="#0A4F8A"/>
+    </linearGradient>
+    <linearGradient id="blueBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B96CE"/>
+      <stop offset="100%" stop-color="#1E75B3"/>
+    </linearGradient>
+    <linearGradient id="slateBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9EB7C9"/>
+      <stop offset="100%" stop-color="#7E9CB2"/>
+    </linearGradient>
+    <linearGradient id="warnBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E58B84"/>
+      <stop offset="100%" stop-color="#C9584F"/>
+    </linearGradient>
+    <linearGradient id="scaleBarGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D6EAF4"/>
+      <stop offset="100%" stop-color="#B5D8EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & Top Accent Bar -->
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1280" height="5" fill="url(#topBarGrad)"/>
+
+  <!-- Header Badges -->
+  <rect x="60" y="22" width="352" height="24" rx="12" fill="#EAF5FB" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="236" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4" letter-spacing="0.4">АЛГОРИТМ HF-EVRP-PC-L + ELRP  •  ABLATION STUDY</text>
+
+  <rect x="884" y="22" width="336" height="24" rx="12" fill="#E6F6EE" stroke="#A7DEC2" stroke-width="1"/>
+  <text x="1052" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0E7A4E">✓ Gap 0,000% vs Branch-and-Bound (31× быстрее)</text>
+
+  <!-- Title & Subtitle -->
+  <text x="60" y="79" font-size="27" font-weight="700" fill="#103569">Поэтапное добавление оптимизаций снижает цену в 6,4× — до 949 ₽/кг</text>
+  <text x="60" y="103" font-size="13.5" fill="#496579">Изолированный вклад каждого модуля алгоритма  •  Флот DEX AERO (TFM-15-8E + T-300-8E), 52 недели, Якутия</text>
+
+  <!-- Chart Area (y_base = 342, scale = 168 / 6045) -->
+  <!-- Grid Lines -->
+  <line x1="60" y1="175" x2="1220" y2="175" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="60" y1="231" x2="1220" y2="231" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="60" y1="286" x2="1220" y2="286" stroke="#E5EFF6" stroke-width="1"/>
+  <line x1="60" y1="314" x2="1220" y2="314" stroke="#0E7A4E" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="60" y1="342" x2="1220" y2="342" stroke="#C3DCE9" stroke-width="1.5"/>
+
+  <!-- Y-Axis Labels -->
+  <text x="52" y="179" text-anchor="end" font-size="10.5" fill="#7690A4">6 000</text>
+  <text x="52" y="235" text-anchor="end" font-size="10.5" fill="#7690A4">4 000</text>
+  <text x="52" y="290" text-anchor="end" font-size="10.5" fill="#7690A4">2 000</text>
+  <text x="52" y="318" text-anchor="end" font-size="10.5" font-weight="700" fill="#0E7A4E">1 000</text>
+  <text x="52" y="346" text-anchor="end" font-size="10.5" fill="#7690A4">0 ₽/кг</text>
+
+  <!-- Target Line Caption on Empty Middle-Right Spot -->
+  <rect x="1096" y="132" width="124" height="22" rx="4" fill="#E6F6EE"/>
+  <text x="1158" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#0E7A4E">— порог 1 000 ₽/кг</text>
+
+  <!-- Step 1 Bar: 6 045 (h=168, y=174, cx=150, w=84) -->
+  <rect x="108" y="174" width="84" height="168" rx="6" fill="url(#slateBarGrad)"/>
+  <text x="150" y="162" text-anchor="middle" font-size="16.5" font-weight="700" fill="#496579">6 045 ₽/кг</text>
+  <rect x="118" y="128" width="64" height="20" rx="10" fill="#F2F6F9" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="150" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#576D80">БАЗА</text>
+
+  <!-- Step 2 Bar: 5 182 (h=144, y=198, cx=346, w=84) -->
+  <rect x="304" y="198" width="84" height="144" rx="6" fill="url(#warnBarGrad)"/>
+  <text x="346" y="186" text-anchor="middle" font-size="16.5" font-weight="700" fill="#B03025">5 182 ₽/кг</text>
+  <rect x="278" y="152" width="136" height="20" rx="10" fill="#FDEDEC" stroke="#E5A29D" stroke-width="1"/>
+  <text x="346" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#B03025">⚠ 67% срывов АКБ</text>
+
+  <!-- Step 3 Bar: 2 074 (h=58, y=284, cx=542, w=84) -->
+  <rect x="500" y="284" width="84" height="58" rx="6" fill="url(#blueBarGrad)"/>
+  <text x="542" y="272" text-anchor="middle" font-size="16.5" font-weight="700" fill="#103569">2 074 ₽/кг</text>
+  <rect x="492" y="238" width="100" height="20" rx="10" fill="#EAF5FB" stroke="#B4D7EC" stroke-width="1"/>
+  <text x="542" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#006DB4">100% по АКБ</text>
+
+  <!-- Step 4 Bar: 1 572 (h=44, y=298, cx=738, w=84) -->
+  <rect x="696" y="298" width="84" height="44" rx="6" fill="url(#blueBarGrad)"/>
+  <text x="738" y="286" text-anchor="middle" font-size="16.5" font-weight="700" fill="#103569">1 572 ₽/кг</text>
+  <rect x="677" y="252" width="122" height="20" rx="10" fill="#EAF5FB" stroke="#B4D7EC" stroke-width="1"/>
+  <text x="738" y="266" text-anchor="middle" font-size="10" font-weight="700" fill="#006DB4">LF 62,5% • ×2 плеча</text>
+
+  <!-- Step 5 Bar (HERO K=0): 949 (h=26, y=316, cx=934, w=84) -->
+  <rect x="888" y="312" width="92" height="30" rx="7" fill="none" stroke="#006DB4" stroke-width="2" opacity="0.25"/>
+  <rect x="892" y="316" width="84" height="26" rx="5" fill="url(#heroBarGrad)"/>
+  <text x="934" y="298" text-anchor="middle" font-size="18" font-weight="700" fill="#006DB4">949 ₽/кг</text>
+  <rect x="869" y="260" width="130" height="22" rx="11" fill="#0E7A4E"/>
+  <text x="934" y="275" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">★ ×6,4 дешевле базы</text>
+
+  <!-- Step 6 Bar (SCALE ELRP K=2): 1 067 (h=30, y=312, cx=1130, w=84) -->
+  <rect x="1088" y="312" width="84" height="30" rx="5" fill="url(#scaleBarGrad)" stroke="#006DB4" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="1130" y="297" text-anchor="middle" font-size="16.5" font-weight="700" fill="#103569">1 067 ₽/кг</text>
+  <rect x="1068" y="260" width="124" height="21" rx="10.5" fill="#EAF5FB" stroke="#67B1DE" stroke-width="1"/>
+  <text x="1130" y="274" text-anchor="middle" font-size="10" font-weight="700" fill="#006DB4">+5,2 п.п. охват сёл</text>
+
+  <!-- Inter-bar Step Delta Pills (centered in 112px gaps) -->
+  <rect x="220" y="218" width="56" height="22" rx="11" fill="#F2F6F9" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="248" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#496579">−14%</text>
+
+  <rect x="416" y="238" width="56" height="22" rx="11" fill="#006DB4"/>
+  <text x="444" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−60%</text>
+
+  <rect x="612" y="292" width="56" height="22" rx="11" fill="#EAF5FB" stroke="#67B1DE" stroke-width="1"/>
+  <text x="640" y="307" text-anchor="middle" font-size="11" font-weight="700" fill="#006DB4">−24%</text>
+
+  <rect x="808" y="315" width="56" height="22" rx="11" fill="#0E7A4E"/>
+  <text x="836" y="330" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−40%</text>
+
+  <rect x="1001" y="315" width="62" height="22" rx="11" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="1032" y="330" text-anchor="middle" font-size="10" font-weight="700" fill="#496579">+0,4М ₽*</text>
+
+  <!-- 6 Stage Cards (y=364..556, h=192, w=180, gap=16) -->
+
+  <!-- Card 1 -->
+  <rect x="60" y="364" width="180" height="192" rx="10" fill="#F7FAFC" stroke="#D6EAF4" stroke-width="1.2"/>
+  <rect x="72" y="376" width="26" height="20" rx="5" fill="#DCE8F0"/>
+  <text x="85" y="390" text-anchor="middle" font-size="11" font-weight="700" fill="#496579">01</text>
+  <text x="104" y="390" font-size="13" font-weight="700" fill="#103569">Маятники</text>
+  <text x="72" y="414" font-size="11" fill="#496579">1 заказ = 1 вылет туда</text>
+  <text x="72" y="429" font-size="11" fill="#496579">и обратно, без попуток</text>
+  <line x1="72" y1="444" x2="228" y2="444" stroke="#DCEAF3" stroke-width="1"/>
+  <text x="72" y="466" font-size="10.5" fill="#576D80">Прибыль/год</text>
+  <text x="228" y="466" text-anchor="end" font-size="12" font-weight="700" fill="#B03025">−37,2М ₽</text>
+  <text x="72" y="492" font-size="10.5" fill="#576D80">Выполн. АКБ</text>
+  <text x="228" y="492" text-anchor="end" font-size="12" font-weight="700" fill="#B03025">71,7%</text>
+  <text x="72" y="518" font-size="10.5" fill="#576D80">Вылеты / LF</text>
+  <text x="228" y="518" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">2 028 / 27%</text>
+  <text x="72" y="542" font-size="10" fill="#7690A4">Пробег 311,6 тыс. км</text>
+
+  <!-- Arrow 1->2 -->
+  <polygon points="244,454 252,460 244,466" fill="#9EB7C9"/>
+
+  <!-- Card 2 -->
+  <rect x="256" y="364" width="180" height="192" rx="10" fill="#FDF6F6" stroke="#E8C2BF" stroke-width="1.2"/>
+  <rect x="268" y="376" width="26" height="20" rx="5" fill="#F7DCD9"/>
+  <text x="281" y="390" text-anchor="middle" font-size="11" font-weight="700" fill="#B03025">02</text>
+  <text x="300" y="390" font-size="12.5" font-weight="700" fill="#103569">+ Сборный груз</text>
+  <text x="268" y="414" font-size="11" fill="#496579">Жадное объединение</text>
+  <text x="268" y="429" font-size="11" fill="#496579">без физики АКБ и веса</text>
+  <line x1="268" y1="444" x2="424" y2="444" stroke="#EED6D4" stroke-width="1"/>
+  <text x="268" y="466" font-size="10.5" fill="#576D80">Прибыль/год</text>
+  <text x="424" y="466" text-anchor="end" font-size="12" font-weight="700" fill="#B03025">−27,8М ₽</text>
+  <text x="268" y="492" font-size="10.5" fill="#576D80">Выполн. АКБ</text>
+  <text x="424" y="492" text-anchor="end" font-size="12" font-weight="700" fill="#B03025">33,3% ⚠</text>
+  <text x="268" y="518" font-size="10.5" fill="#576D80">Вылеты / LF</text>
+  <text x="424" y="518" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">1 040 / 50%</text>
+  <text x="268" y="542" font-size="10" fill="#B03025">Перегруз сажает батарею</text>
+
+  <!-- Arrow 2->3 -->
+  <polygon points="440,454 448,460 440,466" fill="#006DB4"/>
+
+  <!-- Card 3 -->
+  <rect x="452" y="364" width="180" height="192" rx="10" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.2"/>
+  <rect x="464" y="376" width="26" height="20" rx="5" fill="#DCEFFA"/>
+  <text x="477" y="390" text-anchor="middle" font-size="11" font-weight="700" fill="#006DB4">03</text>
+  <text x="496" y="390" font-size="12.5" font-weight="700" fill="#103569">+ Кольца ALNS</text>
+  <text x="464" y="414" font-size="11" fill="#496579">Heavy-First, учёт ветра,</text>
+  <text x="464" y="429" font-size="11" fill="#496579">мороза и резерва 20%</text>
+  <line x1="464" y1="444" x2="620" y2="444" stroke="#DCEAF3" stroke-width="1"/>
+  <text x="464" y="466" font-size="10.5" fill="#576D80">Прибыль/год</text>
+  <text x="620" y="466" text-anchor="end" font-size="12" font-weight="700" fill="#0E7A4E">+4,38М ₽</text>
+  <text x="464" y="492" font-size="10.5" fill="#576D80">Выполн. АКБ</text>
+  <text x="620" y="492" text-anchor="end" font-size="12" font-weight="700" fill="#0E7A4E">100,0%</text>
+  <text x="464" y="518" font-size="10.5" fill="#576D80">Вылеты / LF</text>
+  <text x="620" y="518" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">555 / 60%</text>
+  <text x="464" y="542" font-size="10" fill="#006DB4">Выход в стабильный плюс</text>
+
+  <!-- Arrow 3->4 -->
+  <polygon points="636,454 644,460 636,466" fill="#006DB4"/>
+
+  <!-- Card 4 -->
+  <rect x="648" y="364" width="180" height="192" rx="10" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.2"/>
+  <rect x="660" y="376" width="26" height="20" rx="5" fill="#DCEFFA"/>
+  <text x="673" y="390" text-anchor="middle" font-size="11" font-weight="700" fill="#006DB4">04</text>
+  <text x="692" y="390" font-size="12.5" font-weight="700" fill="#103569">+ Backhaul</text>
+  <text x="660" y="414" font-size="11" fill="#496579">Обратная загрузка:</text>
+  <text x="660" y="429" font-size="11" fill="#496579">биопробы, ПВЗ, банки</text>
+  <line x1="660" y1="444" x2="816" y2="444" stroke="#DCEAF3" stroke-width="1"/>
+  <text x="660" y="466" font-size="10.5" fill="#576D80">Прибыль/год</text>
+  <text x="816" y="466" text-anchor="end" font-size="12" font-weight="700" fill="#0E7A4E">+8,16М ₽</text>
+  <text x="660" y="492" font-size="10.5" fill="#576D80">Выполн. АКБ</text>
+  <text x="816" y="492" text-anchor="end" font-size="12" font-weight="700" fill="#0E7A4E">100,0%</text>
+  <text x="660" y="518" font-size="10.5" fill="#576D80">Вылеты / LF</text>
+  <text x="816" y="518" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">555 / 63%</text>
+  <text x="660" y="542" font-size="10" fill="#006DB4">Прибыль почти удвоена</text>
+
+  <!-- Arrow 4->5 -->
+  <polygon points="832,454 840,460 832,466" fill="#0E7A4E"/>
+
+  <!-- Card 5 (HERO: Prize-Collecting K=0) -->
+  <rect x="844" y="364" width="180" height="192" rx="10" fill="#EAF5FB" stroke="#006DB4" stroke-width="2"/>
+  <rect x="844" y="364" width="180" height="22" rx="8" fill="#006DB4"/>
+  <rect x="844" y="376" width="180" height="10" fill="#006DB4"/>
+  <text x="934" y="379" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" letter-spacing="0.3">★ РЕКОМЕНДУЕМЫЙ СТАРТ K=0</text>
+  <rect x="856" y="395" width="24" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="868" y="408" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4">05</text>
+  <text x="886" y="408" font-size="12.5" font-weight="700" fill="#103569">+ Отсев наземки</text>
+  <text x="856" y="427" font-size="10.5" fill="#103569">Prize-Collecting: дешёвые</text>
+  <text x="856" y="441" font-size="10.5" fill="#103569">трассы отдаёт машинам</text>
+  <line x1="856" y1="451" x2="1012" y2="451" stroke="#B4D7EC" stroke-width="1"/>
+  <text x="856" y="472" font-size="10.5" fill="#496579">Прибыль/год</text>
+  <text x="1012" y="472" text-anchor="end" font-size="12.5" font-weight="700" fill="#0E7A4E">+13,15М ₽</text>
+  <text x="856" y="497" font-size="10.5" fill="#496579">Выполн. АКБ</text>
+  <text x="1012" y="497" text-anchor="end" font-size="12" font-weight="700" fill="#0E7A4E">100,0%</text>
+  <text x="856" y="522" font-size="10.5" fill="#496579">Вылеты / LF</text>
+  <text x="1012" y="522" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">295 / 74%</text>
+  <text x="856" y="544" font-size="10" font-weight="700" fill="#006DB4">CAPEX ЗС = 0 ₽ • BELF 26%</text>
+
+  <!-- Arrow 5->6 -->
+  <polygon points="1028,454 1036,460 1028,466" fill="#67B1DE"/>
+
+  <!-- Card 6 (SCALE: ELRP K=2) -->
+  <rect x="1040" y="364" width="180" height="192" rx="10" fill="#F7FAFC" stroke="#67B1DE" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <rect x="1040" y="364" width="180" height="22" rx="8" fill="#67B1DE"/>
+  <rect x="1040" y="376" width="180" height="10" fill="#67B1DE"/>
+  <text x="1130" y="379" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" letter-spacing="0.3">ФАЗА 2 • ГЕЙТ ≥ 2,4× СПРОСА</text>
+  <rect x="1052" y="395" width="24" height="18" rx="4" fill="#DCEFFA"/>
+  <text x="1064" y="408" text-anchor="middle" font-size="10.5" font-weight="700" fill="#006DB4">06</text>
+  <text x="1082" y="408" font-size="12.5" font-weight="700" fill="#103569">+ ELRP (2 ЗС)</text>
+  <text x="1052" y="427" font-size="10.5" fill="#496579">Swap в Тюнгюлю и Майе</text>
+  <text x="1052" y="441" font-size="10.5" fill="#496579">тянет дальние рейсы</text>
+  <line x1="1052" y1="451" x2="1208" y2="451" stroke="#DCEAF3" stroke-width="1"/>
+  <text x="1052" y="472" font-size="10.5" fill="#576D80">Опер. прибыль</text>
+  <text x="1208" y="472" text-anchor="end" font-size="12" font-weight="700" fill="#006DB4">+13,56М* ₽</text>
+  <text x="1052" y="497" font-size="10.5" fill="#576D80">Охват заявок</text>
+  <text x="1208" y="497" text-anchor="end" font-size="12" font-weight="700" fill="#103569">52,2%</text>
+  <text x="1052" y="522" font-size="10.5" fill="#576D80">Вылеты / LF</text>
+  <text x="1208" y="522" text-anchor="end" font-size="11.5" font-weight="700" fill="#103569">330 / 74%</text>
+  <text x="1052" y="544" font-size="9.5" fill="#576D80">*до OPEX ЗС 3,6М/г (гейт CAPEX)</text>
+
+  <!-- Key Takeaway Banner -->
+  <rect x="60" y="570" width="1160" height="70" rx="8" fill="#EAF5FB" stroke="#C3DCE9" stroke-width="1"/>
+  <rect x="60" y="570" width="5" height="70" rx="2" fill="#006DB4"/>
+  <text x="80" y="596" font-size="12.5" fill="#103569"><tspan font-weight="700" fill="#006DB4">Главный вывод для бизнеса:</tspan> простая консолидация (02) рушит выполнимость по АКБ до 33%. Только физически точный <tspan font-weight="700">ALNS + Backhaul + Prize-Collecting</tspan></text>
+  <text x="80" y="619" font-size="12.5" fill="#103569">снижает цену 1 кг с <tspan font-weight="700">6 045 до 949 ₽</tspan> (запуск <tspan font-weight="700">K=0</tspan> без капзатрат, <tspan font-weight="700" fill="#0E7A4E">+13,15 млн ₽/год</tspan>), а <tspan font-weight="700">ELRP-гейт</tspan> блокирует стройку ЗС до роста спроса в <tspan font-weight="700">2,4×</tspan>.</text>
+
+  <!-- Footer -->
+  <line x1="60" y1="656" x2="1220" y2="656" stroke="#C3DCE9" stroke-width="1"/>
+  <text x="60" y="683" font-size="11" fill="#496579">AirBridge Ops  •  uav_routing (solver_alns.py, physics.py, charger_placement.py)  •  Прогон 52 недели (+16/−10/−20 °C), seed=42, 200 итераций</text>
+  <text x="1220" y="683" text-anchor="end" font-size="11.5" font-weight="700" fill="#496579">Алгоритм • Ablation Study</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 270" width="1240" height="270" font-family="Aptos, Inter, Liberation Sans, sans-serif">
+  <!-- Card 1: Себестоимость 1 кг -->
+  <rect x="12" y="14" width="286" height="242" rx="14" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="12" y="14" width="286" height="7" rx="4" fill="#006DB4"/>
+  <text x="155" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#103569">Себестоимость 1 кг</text>
+  <text x="155" y="88" text-anchor="middle" font-size="15" fill="#7690A4">Было: <tspan font-weight="700" text-decoration="line-through" fill="#B03025">4 472 ₽</tspan></text>
+  <text x="155" y="152" text-anchor="middle" font-size="48" font-weight="700" fill="#006DB4">949 ₽/кг</text>
+  <rect x="41" y="186" width="228" height="32" rx="16" fill="#0E7A4E"/>
+  <text x="155" y="207" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">★ в 4,7× дешевле базы</text>
+
+  <!-- Card 2: Груз на 1 вылет -->
+  <rect x="322" y="14" width="286" height="242" rx="14" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="322" y="14" width="286" height="7" rx="4" fill="#288ECF"/>
+  <text x="465" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#103569">Груз на 1 вылет</text>
+  <text x="465" y="88" text-anchor="middle" font-size="14.5" fill="#7690A4">Было: <tspan font-weight="700" text-decoration="line-through" fill="#B03025">7,3 кг</tspan> <tspan font-size="12.5">(переправа 2,3)</tspan></text>
+  <text x="465" y="152" text-anchor="middle" font-size="48" font-weight="700" fill="#103569">25,7 кг</text>
+  <rect x="351" y="186" width="228" height="32" rx="16" fill="#006DB4"/>
+  <text x="465" y="207" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Загрузка 27% → 74%</text>
+
+  <!-- Card 3: Прибыль в год -->
+  <rect x="632" y="14" width="286" height="242" rx="14" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.8"/>
+  <rect x="632" y="14" width="286" height="7" rx="4" fill="#0E7A4E"/>
+  <text x="775" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#103569">Прибыль сети / год</text>
+  <text x="775" y="88" text-anchor="middle" font-size="14.5" fill="#576D80">Было: <tspan font-weight="700" fill="#B03025">+0,52М ₽</tspan> <tspan font-size="12.5">(план −31,3М)</tspan></text>
+  <text x="775" y="152" text-anchor="middle" font-size="44" font-weight="700" fill="#0E7A4E">+13,15М ₽</text>
+  <rect x="661" y="186" width="228" height="32" rx="16" fill="#0E7A4E"/>
+  <text x="775" y="207" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">100% АКБ • CAPEX ЗС 0 ₽</text>
+
+  <!-- Card 4: Окупаемость пилота -->
+  <rect x="942" y="14" width="286" height="242" rx="14" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="942" y="14" width="286" height="7" rx="4" fill="#103569"/>
+  <text x="1085" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#103569">Окупаемость пилота</text>
+  <text x="1085" y="88" text-anchor="middle" font-size="14.5" fill="#7690A4">Вложения в софт: <tspan font-weight="700" fill="#103569">4,0 млн ₽</tspan></text>
+  <text x="1085" y="152" text-anchor="middle" font-size="48" font-weight="700" fill="#006DB4">4,4 мес</text>
+  <rect x="971" y="186" width="228" height="32" rx="16" fill="#103569"/>
+  <text x="1085" y="207" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">IRR 265% • NPV +18,1М</text>
+</svg>

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 450" width="1160" height="450" font-family="Aptos, Inter, Liberation Sans, sans-serif">
+  <defs>
+    <linearGradient id="redNest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E56B63"/>
+      <stop offset="100%" stop-color="#C0392B"/>
+    </linearGradient>
+    <linearGradient id="blueNest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2390D8"/>
+      <stop offset="100%" stop-color="#005C9C"/>
+    </linearGradient>
+    <linearGradient id="greenNest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#199E68"/>
+      <stop offset="100%" stop-color="#0B6640"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Top Legend Pills (Centered) -->
+  <rect x="200" y="14" width="206" height="32" rx="16" fill="#FDEDEC" stroke="#E5A29D" stroke-width="1"/>
+  <rect x="216" y="24" width="12" height="12" rx="3" fill="#C9584F"/>
+  <text x="236" y="34" font-size="13" font-weight="700" fill="#B03025">Маятники (база)</text>
+
+  <rect x="426" y="14" width="262" height="32" rx="16" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.4"/>
+  <rect x="442" y="24" width="12" height="12" rx="3" fill="#006DB4"/>
+  <text x="462" y="34" font-size="13" font-weight="700" fill="#006DB4">Наш алгоритм (без ЗС)</text>
+
+  <rect x="708" y="14" width="256" height="32" rx="16" fill="#E6F6EE" stroke="#A7DEC2" stroke-width="1.2"/>
+  <rect x="724" y="24" width="12" height="12" rx="3" fill="#0E7A4E"/>
+  <text x="744" y="34" font-size="13" font-weight="700" fill="#0E7A4E">Наш алгоритм + 2 ЗС</text>
+
+  <!-- ==================== COLUMN 1: Цена за 1 кг (cx=165, y_base=348) ==================== -->
+  <text x="165" y="84" text-anchor="middle" font-size="17.5" font-weight="700" fill="#103569">Цена за 1 кг</text>
+  <text x="165" y="103" text-anchor="middle" font-size="12" fill="#7690A4">Ниже — лучше</text>
+
+  <!-- Outer: Red 4 472 (w=188, h=228, y=120..348) -->
+  <rect x="71" y="120" width="188" height="228" rx="10" fill="url(#redNest)"/>
+  <text x="165" y="160" text-anchor="middle" font-size="25" font-weight="700" fill="#FFFFFF">4 472 ₽</text>
+
+  <!-- Middle: Green 987 (w=132, h=86, y=262..348) -->
+  <rect x="99" y="262" width="132" height="86" rx="8" fill="url(#greenNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="165" y="288" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">987 ₽</text>
+
+  <!-- Inner: Blue 949 (w=80, h=46, y=302..348) -->
+  <rect x="125" y="302" width="80" height="46" rx="6" fill="url(#blueNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="165" y="331" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">949 ₽</text>
+
+  <line x1="56" y1="348" x2="274" y2="348" stroke="#9EB7C9" stroke-width="2"/>
+  <rect x="65" y="366" width="200" height="30" rx="15" fill="#006DB4"/>
+  <text x="165" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">★ в 4,7× дешевле базы</text>
+
+  <!-- ==================== COLUMN 2: Загрузка бортов (cx=445, y_base=348) ==================== -->
+  <text x="445" y="84" text-anchor="middle" font-size="17.5" font-weight="700" fill="#103569">Загрузка бортов</text>
+  <text x="445" y="103" text-anchor="middle" font-size="12" fill="#7690A4">Выше — лучше</text>
+
+  <!-- Outer: Green 81% (w=188, h=228, y=120..348) -->
+  <rect x="351" y="120" width="188" height="228" rx="10" fill="url(#greenNest)"/>
+  <text x="445" y="152" text-anchor="middle" font-size="24" font-weight="700" fill="#FFFFFF">81%</text>
+
+  <!-- Middle: Blue 74% (w=132, h=176, y=172..348) -->
+  <rect x="379" y="172" width="132" height="176" rx="8" fill="url(#blueNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="445" y="206" text-anchor="middle" font-size="23" font-weight="700" fill="#FFFFFF">74%</text>
+
+  <!-- Inner: Red 27% (w=80, h=76, y=272..348) -->
+  <rect x="405" y="272" width="80" height="76" rx="6" fill="url(#redNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="445" y="318" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">27%</text>
+
+  <line x1="336" y1="348" x2="554" y2="348" stroke="#9EB7C9" stroke-width="2"/>
+  <rect x="345" y="366" width="200" height="30" rx="15" fill="#0E7A4E"/>
+  <text x="445" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">рост в 2,7×–3,0×</text>
+
+  <!-- ==================== COLUMN 3: Срывов по АКБ (cx=725, y_base=348) ==================== -->
+  <text x="725" y="84" text-anchor="middle" font-size="17.5" font-weight="700" fill="#103569">Срывов по АКБ</text>
+  <text x="725" y="103" text-anchor="middle" font-size="12" fill="#7690A4">Падений в год (меньше — лучше)</text>
+
+  <!-- Outer: Red 573 (w=188, h=228, y=120..348) -->
+  <rect x="631" y="120" width="188" height="228" rx="10" fill="url(#redNest)"/>
+  <text x="725" y="182" text-anchor="middle" font-size="38" font-weight="700" fill="#FFFFFF">573</text>
+  <text x="725" y="206" text-anchor="middle" font-size="12.5" fill="#FDECEB">падений в год</text>
+
+  <!-- Nested zero caps at floor -->
+  <rect x="659" y="294" width="132" height="54" rx="8" fill="url(#blueNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="692" y="328" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">0</text>
+
+  <rect x="724" y="298" width="64" height="50" rx="6" fill="url(#greenNest)" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="756" y="330" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">0</text>
+
+  <line x1="616" y1="348" x2="834" y2="348" stroke="#9EB7C9" stroke-width="2"/>
+  <rect x="625" y="366" width="200" height="30" rx="15" fill="#0E7A4E"/>
+  <text x="725" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">✓ 0 срывов вместо 573</text>
+
+  <!-- ==================== COLUMN 4: Прибыль компании (cx=1005, y_base=348) ==================== -->
+  <text x="1005" y="84" text-anchor="middle" font-size="17.5" font-weight="700" fill="#103569">Прибыль / год</text>
+  <text x="1005" y="103" text-anchor="middle" font-size="12" fill="#7690A4">Выше — лучше (₽)</text>
+
+  <!-- Outer: Green +14,5М* (w=188, h=228, y=120..348) -->
+  <rect x="911" y="120" width="188" height="228" rx="10" fill="url(#greenNest)"/>
+  <text x="1005" y="152" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">+14,5М*</text>
+
+  <!-- Middle: Blue +13,2М (w=132, h=176, y=172..348) -->
+  <rect x="939" y="172" width="132" height="176" rx="8" fill="url(#blueNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="1005" y="206" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">+13,2М</text>
+
+  <!-- Inner: Red +0,5М (w=80, h=36, y=312..348) -->
+  <rect x="965" y="312" width="80" height="36" rx="6" fill="url(#redNest)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <text x="1005" y="336" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">+0,5М</text>
+
+  <line x1="896" y1="348" x2="1114" y2="348" stroke="#9EB7C9" stroke-width="2"/>
+  <rect x="905" y="366" width="200" height="30" rx="15" fill="#103569"/>
+  <text x="1005" y="386" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Старт без ЗС (+13,2М ₽)</text>
+
+  <!-- Subtle Footer Note -->
+  <text x="1114" y="432" text-anchor="end" font-size="11" fill="#7690A4">52 недели, 39 сёл Якутии, seed=42  •  Маятники: плановый итог −31,3М ₽ (факт +0,5М ₽)  •  *+14,5М ₽ до OPEX 2 ЗС (3,6М/год)</text>
+</svg>

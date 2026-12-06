@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 556" width="1200" height="556" font-family="Aptos, Inter, Liberation Sans, DejaVu Sans, sans-serif">
+  <defs>
+    <clipPath id="clip-c1"><rect x="12" y="60" width="574" height="236" rx="15"/></clipPath>
+    <clipPath id="clip-c2"><rect x="614" y="60" width="574" height="236" rx="15"/></clipPath>
+    <clipPath id="clip-c3"><rect x="12" y="310" width="574" height="236" rx="15"/></clipPath>
+    <clipPath id="clip-c4"><rect x="614" y="310" width="574" height="236" rx="15"/></clipPath>
+  </defs>
+
+  <!-- Верхняя контекстная плашка -->
+  <rect x="12" y="8" width="1176" height="38" rx="10" fill="#EDF5FB" stroke="#C3DCE9" stroke-width="1.2"/>
+  <circle cx="30" cy="27" r="5" fill="#006DB4"/>
+  <text x="44" y="32" font-size="13.5" fill="#103569">Базовый запуск: <tspan font-weight="700" fill="#006DB4">ALNS — наш алгоритм маршрутизации (без постройки ЗС)</tspan></text>
+  <text x="1170" y="32" text-anchor="end" font-size="12.5" fill="#576D80">52 недели · 39 сёл Якутии · 18 БВС класса M (15 кг)</text>
+
+  <!-- Card 1 (Top-Left, x=12, y=60): Перевезено груза за 7 месяцев (кг -> кг) -->
+  <rect x="12" y="63" width="574" height="236" rx="15" fill="#103569" opacity="0.06"/>
+  <rect x="12" y="60" width="574" height="236" rx="15" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="12" y="60" width="574" height="6" fill="#006DB4" clip-path="url(#clip-c1)"/>
+  <text x="38" y="96" font-size="15.5" font-weight="700" fill="#103569">ПЕРЕВЕЗЕНО ГРУЗА ЗА 7 МЕСЯЦЕВ</text>
+
+  <rect x="48" y="112" width="186" height="24" rx="12" fill="#E9EFF4"/>
+  <text x="141" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#576D80">БЫЛО · факт ЯСИА</text>
+  <text x="141" y="178" text-anchor="middle" font-size="31" font-weight="700" fill="#7690A4">668,5 кг</text>
+  <text x="141" y="203" text-anchor="middle" font-size="12.5" fill="#647B8F">288 вылетов · 2,3 кг/рейс</text>
+
+  <path d="M 260 160 L 286 160 L 286 151 L 304 167 L 286 183 L 286 174 L 260 174 Z" fill="#006DB4"/>
+
+  <rect x="328" y="112" width="232" height="24" rx="12" fill="#E6F2FA" stroke="#7EBBE3" stroke-width="1"/>
+  <text x="444" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#005A96">ALNS · класс M 15 кг (без ЗС)</text>
+  <text x="444" y="180" text-anchor="middle" font-size="37" font-weight="700" fill="#006DB4">4 138 кг</text>
+  <text x="444" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#103569">263 вылета · 15,7 кг/рейс</text>
+
+  <rect x="36" y="232" width="526" height="40" rx="20" fill="#0E7A4E"/>
+  <text x="299" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">★ в 6,2× больше груза  •  в 6,8× выше нагрузка на рейс</text>
+
+  <!-- Card 2 (Top-Right, x=614, y=60): Себестоимость доставки 1 кг (₽/кг -> ₽/кг) -->
+  <rect x="614" y="63" width="574" height="236" rx="15" fill="#103569" opacity="0.06"/>
+  <rect x="614" y="60" width="574" height="236" rx="15" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="614" y="60" width="574" height="6" fill="#006DB4" clip-path="url(#clip-c2)"/>
+  <text x="640" y="96" font-size="15.5" font-weight="700" fill="#103569">СЕБЕСТОИМОСТЬ ДОСТАВКИ 1 КГ</text>
+
+  <rect x="650" y="112" width="186" height="24" rx="12" fill="#E9EFF4"/>
+  <text x="743" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#576D80">БЫЛО · маятники</text>
+  <text x="743" y="178" text-anchor="middle" font-size="30" font-weight="700" text-decoration="line-through" fill="#B03025">3 524 ₽/кг</text>
+  <text x="743" y="203" text-anchor="middle" font-size="12.5" fill="#647B8F">Загрузка бортов 31,4%</text>
+
+  <path d="M 862 160 L 888 160 L 888 151 L 906 167 L 888 183 L 888 174 L 862 174 Z" fill="#006DB4"/>
+
+  <rect x="930" y="112" width="232" height="24" rx="12" fill="#E6F2FA" stroke="#7EBBE3" stroke-width="1"/>
+  <text x="1046" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#005A96">ALNS · класс M 15 кг (без ЗС)</text>
+  <text x="1046" y="180" text-anchor="middle" font-size="37" font-weight="700" fill="#006DB4">1 095 ₽/кг</text>
+  <text x="1046" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#103569">Загрузка 78,3% · BELF 33,3%</text>
+
+  <rect x="638" y="232" width="526" height="40" rx="20" fill="#006DB4"/>
+  <text x="901" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">в 3,2× дешевле  •  запас над точкой безубыточности 2,4×</text>
+
+  <!-- Card 3 (Bottom-Left, x=12, y=310): Операционная прибыль в год (М ₽ -> М ₽) -->
+  <rect x="12" y="313" width="574" height="236" rx="15" fill="#103569" opacity="0.06"/>
+  <rect x="12" y="310" width="574" height="236" rx="15" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.8"/>
+  <rect x="12" y="310" width="574" height="6" fill="#0E7A4E" clip-path="url(#clip-c3)"/>
+  <text x="38" y="346" font-size="15.5" font-weight="700" fill="#103569">ОПЕРАЦИОННАЯ ПРИБЫЛЬ В ГОД</text>
+
+  <rect x="48" y="362" width="186" height="24" rx="12" fill="#DDEAF3"/>
+  <text x="141" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="#4B6376">БЫЛО · маятники</text>
+  <text x="141" y="428" text-anchor="middle" font-size="31" font-weight="700" fill="#B03025">−1,21М ₽</text>
+  <text x="141" y="453" text-anchor="middle" font-size="12.5" fill="#647B8F">План −14,4М · 521 срыв АКБ</text>
+
+  <path d="M 260 410 L 286 410 L 286 401 L 304 417 L 286 433 L 286 424 L 260 424 Z" fill="#0E7A4E"/>
+
+  <rect x="328" y="362" width="232" height="24" rx="12" fill="#DFF3EA" stroke="#6BC49B" stroke-width="1"/>
+  <text x="444" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="#0B6640">ALNS · класс M 15 кг (без ЗС)</text>
+  <text x="444" y="430" text-anchor="middle" font-size="37" font-weight="700" fill="#0E7A4E">+10,51М ₽</text>
+  <text x="444" y="454" text-anchor="middle" font-size="12.5" font-weight="700" fill="#103569">0 срывов по АКБ · 451 вылет</text>
+
+  <rect x="36" y="482" width="526" height="40" rx="20" fill="#0E7A4E"/>
+  <text x="299" y="507" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Затраты на флот −82% (42,8М → 7,8М ₽) • без постройки ЗС</text>
+
+  <!-- Card 4 (Bottom-Right, x=614, y=310): ROI инвестиций за 3 года (% -> %) -->
+  <rect x="614" y="313" width="574" height="236" rx="15" fill="#103569" opacity="0.06"/>
+  <rect x="614" y="310" width="574" height="236" rx="15" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.5"/>
+  <rect x="614" y="310" width="574" height="6" fill="#103569" clip-path="url(#clip-c4)"/>
+  <text x="640" y="346" font-size="15.5" font-weight="700" fill="#103569">ROI ИНВЕСТИЦИЙ ЗА 3 ГОДА</text>
+
+  <rect x="650" y="362" width="186" height="24" rx="12" fill="#E9EFF4"/>
+  <text x="743" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="#576D80">БЫЛО · маятники</text>
+  <text x="743" y="428" text-anchor="middle" font-size="31" font-weight="700" fill="#B03025">−191%</text>
+  <text x="743" y="453" text-anchor="middle" font-size="12.5" fill="#647B8F">Не окупается · CAPEX 4,0М ₽</text>
+
+  <path d="M 862 410 L 888 410 L 888 401 L 906 417 L 888 433 L 888 424 L 862 424 Z" fill="#103569"/>
+
+  <rect x="930" y="362" width="232" height="24" rx="12" fill="#E8EEF6" stroke="#8FA8C8" stroke-width="1"/>
+  <text x="1046" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="#103569">ALNS · класс M 15 кг (без ЗС)</text>
+  <text x="1046" y="430" text-anchor="middle" font-size="37" font-weight="700" fill="#006DB4">+553%</text>
+  <text x="1046" y="454" text-anchor="middle" font-size="12.5" font-weight="700" fill="#103569">CAPEX 4,0М · SaaS 1,8М/год</text>
+
+  <rect x="638" y="482" width="526" height="40" rx="20" fill="#103569"/>
+  <text x="901" y="507" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Окупаемость 5,5 мес  •  IRR 211%  •  NPV +13,8М ₽</text>
+</svg>

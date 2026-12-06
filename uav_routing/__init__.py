@@ -27,6 +27,7 @@ from .physics import (
     temp_degradation_factor,
     wind_projection_kmh,
 )
+from .solver_aco import AntColonyVRPSolver
 from .solver_alns import (
     ALNSSolver,
     ExactBranchAndBoundSolver,
@@ -48,6 +49,7 @@ from .synthetic_data import (
 
 __all__ = [
     "ALNSSolver",
+    "AntColonyVRPSolver",
     "Charger",
     "ClassicDistanceVRPSolver",
     "ExactBranchAndBoundSolver",

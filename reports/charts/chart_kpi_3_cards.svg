@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 396" width="1260" height="396" font-family="Aptos, Inter, Liberation Sans, DejaVu Sans, sans-serif">
+  <defs>
+    <clipPath id="clip-k1"><rect x="14" y="66" width="396" height="314" rx="18"/></clipPath>
+    <clipPath id="clip-k2"><rect x="432" y="66" width="396" height="314" rx="18"/></clipPath>
+    <clipPath id="clip-k3"><rect x="850" y="66" width="396" height="314" rx="18"/></clipPath>
+  </defs>
+
+  <!-- Верхняя плашка контекста -->
+  <rect x="14" y="10" width="1232" height="40" rx="10" fill="#EDF5FB" stroke="#C3DCE9" stroke-width="1.2"/>
+  <circle cx="34" cy="30" r="5.5" fill="#006DB4"/>
+  <text x="50" y="35" font-size="14" fill="#103569">Наш алгоритм <tspan font-weight="700" fill="#006DB4">ALNS</tspan> — маршрутизация без зарядных станций</text>
+  <text x="1226" y="35" text-anchor="end" font-size="13" fill="#576D80">18 БВС класса M (15 кг) · 39 сёл Якутии</text>
+
+  <!-- Карточка 1 (x=14, cx=212): ПРИБЫЛЬ В ГОД (синяя) -->
+  <rect x="14" y="70" width="396" height="314" rx="18" fill="#103569" opacity="0.06"/>
+  <rect x="14" y="66" width="396" height="314" rx="18" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.6"/>
+  <rect x="14" y="66" width="396" height="7" fill="#006DB4" clip-path="url(#clip-k1)"/>
+
+  <text x="212" y="108" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="0.6" fill="#103569">ПРИБЫЛЬ В ГОД</text>
+  <rect x="70" y="126" width="284" height="38" rx="19" fill="#EAF0F5"/>
+  <text x="212" y="151" text-anchor="middle" font-size="18" fill="#576D80">Маятники: <tspan font-weight="700" fill="#B03025">−1,2М ₽</tspan></text>
+
+  <path d="M 206 174 L 218 174 L 218 187 L 226 187 L 212 200 L 198 187 L 206 187 Z" fill="#006DB4"/>
+
+  <text x="212" y="266" text-anchor="middle" font-size="56" font-weight="700" fill="#006DB4">+10,5М ₽</text>
+
+  <rect x="40" y="308" width="344" height="48" rx="24" fill="#006DB4"/>
+  <text x="212" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">флот −82%  ·  0 срывов</text>
+
+  <!-- Карточка 2 (x=432, cx=630): ГРУЗ ЗА РЕЙС (главная, в центре и зелёная) -->
+  <rect x="432" y="70" width="396" height="314" rx="18" fill="#103569" opacity="0.07"/>
+  <rect x="432" y="66" width="396" height="314" rx="18" fill="#EAF5FB" stroke="#006DB4" stroke-width="1.8"/>
+  <rect x="432" y="66" width="396" height="7" fill="#0E7A4E" clip-path="url(#clip-k2)"/>
+
+  <text x="630" y="108" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="0.6" fill="#103569">ГРУЗ ЗА РЕЙС</text>
+  <rect x="488" y="126" width="284" height="38" rx="19" fill="#DCEAF4"/>
+  <text x="630" y="151" text-anchor="middle" font-size="18" fill="#4B6376">ЯСИА: <tspan font-weight="700" fill="#647B8F">2,3 кг</tspan></text>
+
+  <path d="M 624 174 L 636 174 L 636 187 L 644 187 L 630 200 L 616 187 L 624 187 Z" fill="#0E7A4E"/>
+
+  <text x="630" y="266" text-anchor="middle" font-size="56" font-weight="700" fill="#0E7A4E">15,7 кг</text>
+
+  <rect x="458" y="308" width="344" height="48" rx="24" fill="#0E7A4E"/>
+  <text x="630" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">в 6,8× больше за рейс</text>
+
+  <!-- Карточка 3 (x=850, cx=1048): ОКУПАЕМОСТЬ -->
+  <rect x="850" y="70" width="396" height="314" rx="18" fill="#103569" opacity="0.06"/>
+  <rect x="850" y="66" width="396" height="314" rx="18" fill="#F7FAFC" stroke="#C3DCE9" stroke-width="1.6"/>
+  <rect x="850" y="66" width="396" height="7" fill="#103569" clip-path="url(#clip-k3)"/>
+
+  <text x="1048" y="108" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="0.6" fill="#103569">ОКУПАЕМОСТЬ</text>
+  <rect x="906" y="126" width="284" height="38" rx="19" fill="#EAF0F5"/>
+  <text x="1048" y="151" text-anchor="middle" font-size="18" fill="#576D80">Вложения: <tspan font-weight="700" fill="#103569">4,0М ₽</tspan></text>
+
+  <path d="M 1042 174 L 1054 174 L 1054 187 L 1062 187 L 1048 200 L 1034 187 L 1042 187 Z" fill="#103569"/>
+
+  <text x="1048" y="266" text-anchor="middle" font-size="56" font-weight="700" fill="#006DB4">5,5 мес</text>
+
+  <rect x="876" y="308" width="344" height="48" rx="24" fill="#103569"/>
+  <text x="1048" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">ROI +553%  ·  IRR 211%</text>
+</svg>

@@ -9,3 +9,6 @@ dist/
 build/
 .env
 .DS_Store
+promt.txt
+reports/charts/.tile_cache/
+reports/charts/.tmp_*

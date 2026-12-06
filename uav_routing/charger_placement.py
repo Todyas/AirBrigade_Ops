@@ -348,6 +348,12 @@ def optimize_charger_placement(
             "weighted_served_pct": eval0["weighted_served_pct"],
             "marginal_weekly_gain_rub": 0.0,
             "marginal_monthly_gain_rub": 0.0,
+            "cum_incremental_weekly_gain_rub": 0.0,
+            "cum_incremental_monthly_gain_rub": 0.0,
+            "incremental_payback_months": None,
+            "incremental_opex_covered": True,
+            "opex_breakeven_scale_x": None,
+            "payback_24m_scale_x": None,
             "capex_mln_rub": 0.0,
             "opex_k_rub_month": 0.0,
             "cum_monthly_benefit_k_rub": round(eval0["weighted_net_benefit_rub"] * 4.0 / 1000.0, 1),
@@ -358,7 +364,8 @@ def optimize_charger_placement(
             "per_season": eval0["per_season"],
         }
     )
-    prev_net = eval0["weighted_net_benefit_rub"]
+    base_net = eval0["weighted_net_benefit_rub"]
+    prev_net = base_net
 
     for step in range(1, max_stations + 1):
         remaining = [nid for nid in pool_ids if nid not in selected_ids]
@@ -417,6 +424,25 @@ def optimize_charger_placement(
             else None
         )
 
+        cum_inc_week = w_net - base_net
+        cum_inc_month = cum_inc_week * 4.0
+        cum_inc_net_month = cum_inc_month - cum_opex
+        inc_payback = (
+            round(capex / cum_inc_net_month, 1)
+            if cum_inc_net_month > 0
+            else None
+        )
+        opex_breakeven_scale_x = (
+            round(cum_opex / cum_inc_month, 1)
+            if cum_inc_month > 0
+            else None
+        )
+        payback_24m_scale_x = (
+            round((cum_opex + capex / 24.0) / cum_inc_month, 1)
+            if cum_inc_month > 0
+            else None
+        )
+
         history.append(
             {
                 "k": step,
@@ -429,6 +455,12 @@ def optimize_charger_placement(
                 "weighted_served_pct": verified["weighted_served_pct"],
                 "marginal_weekly_gain_rub": round(marg_week, 2),
                 "marginal_monthly_gain_rub": round(marg_month, 2),
+                "cum_incremental_weekly_gain_rub": round(cum_inc_week, 2),
+                "cum_incremental_monthly_gain_rub": round(cum_inc_month, 2),
+                "incremental_payback_months": inc_payback,
+                "incremental_opex_covered": cum_inc_net_month > 0,
+                "opex_breakeven_scale_x": opex_breakeven_scale_x,
+                "payback_24m_scale_x": payback_24m_scale_x,
                 "capex_mln_rub": round(capex / 1_000_000.0, 1),
                 "opex_k_rub_month": round(cum_opex / 1_000.0, 1),
                 "cum_monthly_benefit_k_rub": round(cum_month_benefit / 1_000.0, 1),
@@ -456,6 +488,9 @@ def optimize_charger_placement(
     else:
         best_step = history[0]
 
+    viable_inc = [h for h in viable if h.get("incremental_opex_covered")]
+    invest_now_k = max((h["k"] for h in viable_inc), default=0)
+
     return {
         "seed": seed,
         "data_source": source_info,
@@ -472,6 +507,7 @@ def optimize_charger_placement(
         "candidate_pool": pool,
         "selection_history": history,
         "recommended_k": best_step["k"],
+        "invest_now_k": invest_now_k,
         "recommended_stations": [
             {
                 "rank": idx + 1,
